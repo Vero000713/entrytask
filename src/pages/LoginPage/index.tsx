@@ -25,8 +25,24 @@ const LoginPage = () => {
       <ImageBackground
         source={backgroundImage}
         style={styles.background}
-        resizeMode="cover" // 或者 "contain", "stretch", "repeat"
+        resizeMode="cover" 
       >
+       {/* 输入框 */}
+        <View style={styles.bottomInputContainer}>
+            <Input
+      placeholder='Username'
+      placeholderTextColor="rgba(255, 255, 255, 0.6)"
+      leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
+      containerStyle={styles.inputItem}
+    />
+     <Input
+      placeholder='Password'
+      placeholderTextColor="rgba(255, 255, 255, 0.6)"
+      leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
+       containerStyle={styles.inputItem}
+    />
+
+        </View>
         
          <View style={styles.bottomButtonContainer}>
         <Button
@@ -68,6 +84,22 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: 'white',
     textAlign: 'center',
+  },
+  bottomInputContainer:{
+    position:"absolute",
+    bottom:100,
+    width:"100%",//注意：设置为父元素100%，宽度就撑开了，不然居中没用
+    alignItems: 'center', 
+
+  },
+  inputItem:{
+    width:300,
+    height:55,
+    borderWidth: 1,
+    borderColor: 'white',
+    borderRadius: 30,  // 圆角
+    margin:10
+
   },
   bottomButtonContainer: {
     position: 'absolute',
