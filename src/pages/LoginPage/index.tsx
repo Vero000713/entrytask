@@ -16,8 +16,6 @@ const backgroundImage = require('../../../assets/images/bg.png');
 import { Input } from '@rneui/themed';
 
 
-
-
 const LoginPage = () => {
   return (
     <SafeAreaView style={styles.safeArea}>

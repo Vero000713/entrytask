@@ -16,12 +16,14 @@ import React from 'react';
 import { View } from 'react-native';
 import { Button, Text } from '@rneui/themed';
 import LoginPage from './src/pages/LoginPage';
+import EventList from './src/pages/EventList'
 
 const App = () => {
   return (
-    <LoginPage>
-      
-    </LoginPage>
+    // <LoginPage>
+
+    // </LoginPage>
+    <EventList></EventList>
   );
 };
 
