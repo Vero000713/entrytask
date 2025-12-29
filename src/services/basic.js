@@ -1,5 +1,5 @@
 
-const BASE_URL = 'http://localhost:3000/api/v1';
+const BASE_URL = 'https://jenkins-app.npt.seabank.io/bank/entrytask/api/v1';
 
 class ApiClient {
   constructor(token = '') {
@@ -110,3 +110,4 @@ class ApiClient {
     return this.request(endpoint, { method: 'DELETE' });
   }
 }
+export default ApiClient;
