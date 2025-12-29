@@ -23,10 +23,10 @@ import AppNavigator from './src/navigation';
 
 const App = () => {
   return (
-    <LoginPage>
+    // <LoginPage>
 
-    </LoginPage>
-    // <EventList></EventList>
+    // </LoginPage>
+    <EventList></EventList>
 
   );
 };

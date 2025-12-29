@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
   View,
@@ -7,6 +7,7 @@ import {
   FlatList,
   TouchableOpacity,
   Dimensions,
+  Alert,
 } from 'react-native';
 import {
   Card,
@@ -15,51 +16,83 @@ import {
   Divider,
   Button,
   ListItem,
+
 } from '@rneui/themed';
 import Header from '../../components/Header';
 import Icon from 'react-native-vector-icons/AntDesign';
+import { fetchEvents } from '../../services/eventList';
+import ApiClient from '../../services/basic';
 const { width } = Dimensions.get('window');
 
 const EventList = () => {
-  // 模拟数据
-  const activities = [
-    {
-      id: '1',
-      username: 'Username',
-      channel: 'Channel name',
-      title: 'Activity Title Name Make it Longer\nMay Longer than One Line',
-      dateRange: '14 May 2016 12:22 - 14 May 2016 18:00',
-      description: 'Vivamus sagittis, diam in lobortis, sapien arcu mattis erat, vel aliquet sem urna et risus. Ut feugiat sapien mi potenti...',
-      isGoing: false,
-      goingCount: 0,
-      likeCount: 0,
-      avatarUrl: 'https://randomuser.me/api/portraits/men/32.jpg',
-    },
-    {
-      id: '2',
-      username: 'Username',
-      channel: 'Channel name longer',
-      title: 'Activity Title Name Make it Longer May',
-      dateRange: '14 May 2016 - 14 May 2016',
-      description: 'Vivamus sagittis, diam in lobortis, sapien arcu mattis erat, vel aliquet sem urna et risus. Ut feugiat sapien ...',
-      isGoing: true,
-      goingCount: 6,
-      likeCount: 10,
-      avatarUrl: 'https://randomuser.me/api/portraits/women/44.jpg',
-    },
-    {
-      id: '3',
-      username: 'Username',
-      channel: 'Channel name longer',
-      title: 'Activity Title Name Make it',
-      dateRange: '15 May 2016 09:00 - 15 May 2016 17:00',
-      description: 'Vivamus sagittis, diam in lobortis, sapien arcu mattis erat, vel aliquet sem urna et risus.',
-      isGoing: false,
-      goingCount: 0,
-      likeCount: 3,
-      avatarUrl: 'https://randomuser.me/api/portraits/men/67.jpg',
-    },
-  ];
+  const [activities, setActivities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // 格式化日期时间
+  const formatDateRange = (beginTime: string, endTime: string) => {
+    const begin = new Date(beginTime);
+    const end = new Date(endTime);
+    
+    const formatDate = (date: Date) => {
+      const day = date.getDate();
+      const month = date.toLocaleString('en-US', { month: 'short' });
+      const year = date.getFullYear();
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      return `${day} ${month} ${year} ${hours}:${minutes}`;
+    };
+
+    const beginStr = formatDate(begin);
+    const endStr = formatDate(end);
+    
+    // 如果同一天，只显示一次日期
+    if (begin.toDateString() === end.toDateString()) {
+      return `${beginStr} - ${endStr}`;
+    }
+    return `${beginStr} - ${endStr}`;
+  };
+
+  // 转换 API 数据格式为组件需要的格式
+  const transformEventData = (events: any[]) => {
+    return events.map((event) => ({
+      id: event.id.toString(),
+      username: event.creator?.username || event.creator?.name || 'Unknown',
+      channel: event.channel?.name || 'Unknown Channel',
+      title: event.name,
+      dateRange: formatDateRange(event.begin_time, event.end_time),
+      description: event.description || '',
+      isGoing: event.me_going || false,
+      goingCount: event.goings_count || 0,
+      likeCount: event.likes_count || 0,
+      isLiked: event.me_likes || false,
+      avatarUrl: event.creator?.avatar || event.creator?.avatar_url || 'https://randomuser.me/api/portraits/men/32.jpg',
+      location: event.location,
+      locationDetail: event.location_detail,
+      images: event.images || [],
+    }));
+  };
+
+  useEffect(() => {
+    const loadEvents = async () => {
+      try {
+        setLoading(true);
+        const result = await fetchEvents();
+        if (result.success && result.data?.events) {
+          const transformedData = transformEventData(result.data.events);
+          setActivities(transformedData);
+        } else {
+          Alert.alert('错误', result.message || '获取事件列表失败');
+        }
+      } catch (error) {
+        console.error('加载事件失败:', error);
+        Alert.alert('错误', '网络请求异常');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadEvents();
+  }, []);
 
   // 处理参加按钮点击
   const handleGoingPress = (item: { title: any; }) => {
@@ -68,9 +101,10 @@ const EventList = () => {
   };
 
   // 处理点赞按钮点击
-  const handleLikePress = (item: { title: any; }) => {
+  const handleLikePress = (item: any) => {
     console.log('Like pressed for:', item.title);
     // 这里可以添加状态更新逻辑
+    // 可以调用 API 来切换点赞状态
   };
 
   // 渲染每个活动项
@@ -137,9 +171,9 @@ const EventList = () => {
           onPress={() => handleLikePress(item)}
         >
           <Icon
-            name="heart"
+            name={item.isLiked ? "heart" : "hearto"}
             size={16}
-            color="#FF5252"
+            color={item.isLiked ? "#FF5252" : "#666"}
           />
           <Text style={styles.likeCount}>
             {item.likeCount > 0 ? `${item.likeCount} Likes` : 'Like it'}
@@ -149,21 +183,35 @@ const EventList = () => {
     </View>
   );
 
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <Header />
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>加载中...</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-    <Header />
-    <ScrollView >
-    
-
-      <FlatList
-        data={activities}
-        renderItem={renderActivityItem}
-        keyExtractor={(item) => item.id}
-        scrollEnabled={false}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-      />
-    </ScrollView>
-    </View >
+      <Header />
+      <ScrollView>
+        <FlatList
+          data={activities}
+          renderItem={renderActivityItem}
+          keyExtractor={(item) => item.id}
+          scrollEnabled={false}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>暂无事件</Text>
+            </View>
+          }
+        />
+      </ScrollView>
+    </View>
   );
 };
 
@@ -312,6 +360,24 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 8,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+  },
+  emptyContainer: {
+    padding: 40,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#999',
   },
 });
 
