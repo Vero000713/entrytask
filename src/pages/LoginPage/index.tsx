@@ -22,13 +22,62 @@ const LoginPage = () => {
   //处理登陆逻辑
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [usernameError, setUsernameError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
+  // 验证用户名：3-16位数字、字母和下划线
+  const validateUsername = (value: string) => {
+    if (!value) {
+      setUsernameError('');
+      return false;
+    }
+    const usernameRegex = /^[a-zA-Z0-9_]{3,16}$/;
+    if (!usernameRegex.test(value)) {
+      setUsernameError('Username format is incorrect');
+      return false;
+    }
+    setUsernameError('');
+    return true;
+  };
 
+  // 验证密码：3-16位数字、字母
+  const validatePassword = (value: string) => {
+    if (!value) {
+      setPasswordError('');
+      return false;
+    }
+    const passwordRegex = /^[a-zA-Z0-9]{3,16}$/;
+    if (!passwordRegex.test(value)) {
+      setPasswordError('Password format is incorrect');
+      return false;
+    }
+    setPasswordError('');
+    return true;
+  };
+
+  // 处理用户名输入
+  const handleUsernameChange = (value: string) => {
+    setUsername(value);
+    validateUsername(value);
+  };
+
+  // 处理密码输入
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    validatePassword(value);
+  };
+
+  // 检查是否可以登录
+  const canLogin = () => {
+    return username && password && !usernameError && !passwordError;
+  };
 
   const handleLogin = () => {
-    // 使用状态变量而不是硬编码
-    if (!username || !password) {
-      Alert.alert('提示', '请输入用户名和密码');
+    // 最终验证
+    const isUsernameValid = validateUsername(username);
+    const isPasswordValid = validatePassword(password);
+    
+    if (!isUsernameValid || !isPasswordValid) {
       return;
     }
     
@@ -88,40 +137,50 @@ const LoginPage = () => {
         </View>
         {/* 输入框 */}
         <View style={styles.bottomInputContainer}>
+          <View style={styles.inputWrapper}>
             <Input
-      placeholder='Username'
-      value={username}
-      onChangeText={setUsername}
-      inputStyle={{
-        color: 'black',          // 输入文字颜色
-        fontSize: 16,            // ✅ 这个会影响placeholder和输入文字
-      }} 
-        placeholderTextColor="#AC8EC9"
-      leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
-      containerStyle={styles.inputItem}
-    />
-     <Input
-      placeholder='Password'
-      value={password}
-      onChangeText={setPassword}
-      secureTextEntry={true}
-      inputStyle={{
-        fontSize: 16,            // ✅ 这个会影响placeholder和输入文字
-      }} 
-      placeholderTextColor="#AC8EC9"
-      leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
-       containerStyle={styles.inputItem}
-    />
-
+              placeholder='Username'
+              value={username}
+              onChangeText={handleUsernameChange}
+              inputStyle={{
+                color: 'black',          // 输入文字颜色
+                fontSize: 16,            // ✅ 这个会影响placeholder和输入文字
+              }} 
+              placeholderTextColor="#AC8EC9"
+              leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
+              containerStyle={styles.inputItem}
+            />
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>{usernameError || ' '}</Text>
+            </View>
+          </View>
+          <View style={styles.inputWrapper}>
+            <Input
+              placeholder='Password'
+              value={password}
+              onChangeText={handlePasswordChange}
+              secureTextEntry={true}
+              inputStyle={{
+                fontSize: 16,            // ✅ 这个会影响placeholder和输入文字
+              }} 
+              placeholderTextColor="#AC8EC9"
+              leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
+              containerStyle={styles.inputItem}
+            />
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>{passwordError || ' '}</Text>
+            </View>
+          </View>
         </View>
         
          <View style={styles.bottomButtonContainer}>
         <Button
           title="SIGN IN"
-          buttonStyle={styles.button}
+          buttonStyle={[styles.button, !canLogin() && styles.buttonDisabled]}
           containerStyle={styles.buttonContainer}
           titleStyle={styles.buttonTitle}
           onPress={handleLogin}
+          disabled={!canLogin()}
         />
       </View>
       </ImageBackground>
@@ -145,7 +204,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     // 可以调整滤镜效果
-    opacity: 0.8, // 控制透明度
+    opacity: 0.9, // 控制透明度
   },
   content: {
     flex: 1,
@@ -188,6 +247,10 @@ const styles = StyleSheet.create({
     alignItems: 'center', 
 
   },
+  inputWrapper: {
+    width: '100%',
+    marginBottom: 5,
+  },
   inputItem:{
     height:40,
     borderWidth: 1,
@@ -197,6 +260,16 @@ const styles = StyleSheet.create({
     lineHeight:40,
 
   },
+  errorContainer: {
+    minHeight: 20,
+    justifyContent: 'flex-start',
+    paddingLeft: 20,
+    paddingTop: 2,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 12,
+  },
   bottomButtonContainer: {
     position: 'absolute',
     bottom: 0,
@@ -205,10 +278,12 @@ const styles = StyleSheet.create({
    
   },
   button: {
-  
     height: 64,
     backgroundColor: "#D5EF7F",
-   
+  },
+  buttonDisabled: {
+    backgroundColor: "#CCCCCC",
+    opacity: 0.6,
   },
   buttonContainer: {
     width: '100%', // 宽度拉满
