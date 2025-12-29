@@ -17,6 +17,7 @@ import {
   Button,
   ListItem,
 } from '@rneui/themed';
+import Header from '../../components/Header';
 
 const { width } = Dimensions.get('window');
 
@@ -62,19 +63,19 @@ const EventList = () => {
   ];
 
   // 处理参加按钮点击
-  const handleGoingPress = (item) => {
+  const handleGoingPress = (item: { title: any; }) => {
     console.log('Going pressed for:', item.title);
     // 这里可以添加状态更新逻辑
   };
 
   // 处理点赞按钮点击
-  const handleLikePress = (item) => {
+  const handleLikePress = (item: { title: any; }) => {
     console.log('Like pressed for:', item.title);
     // 这里可以添加状态更新逻辑
   };
 
   // 渲染每个活动项
-  const renderActivityItem = ({ item }) => (
+  const renderActivityItem = ({ item }: { item: any }) => (
     <View style={styles.cardItem}>
       {/* 用户信息行 */}
       <View style={styles.userRow}>
@@ -147,16 +148,18 @@ const EventList = () => {
             size={16}
             color="#FF5252"
           />
-          <Text style={styles.likeCount}>
+          {/* <Text style={styles.likeCount}>
             {item.likeCount > 0 ? `${item.likeCount} Likes` : 'Like it'}
-          </Text>
+          </Text> */}
         </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
+    <Header />
+    <ScrollView >
     
 
       <FlatList
@@ -167,12 +170,13 @@ const EventList = () => {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
     </ScrollView>
+    </View >
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+   
     backgroundColor: '#f5f5f5',
   },
   header: {
@@ -180,6 +184,7 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 10,
     borderBottomWidth: 1,
+    height:50,
     borderBottomColor: '#e0e0e0',
   },
   headerTitle: {
@@ -203,20 +208,24 @@ const styles = StyleSheet.create({
   },
   avatar: {
     marginRight: 12,
+    height:20,
+    width:20,
   },
   userInfo: {
     flex: 1,
   },
   username: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: '600',
     color: '#333',
   },
   channelName: {
-    padding:4,
+
     paddingRight:10,
     paddingLeft:10,
-    fontSize: 14,
+    height:20,
+    lineHeight:20,
+    fontSize: 12,
     color: '#8C6AAE',
     marginTop: 2,
     borderRadius:20,
@@ -252,7 +261,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   timeText: {
-    fontSize: 14,
+    fontSize: 12,
     color: '#8560A9',
   },
   descriptionContainer: {
