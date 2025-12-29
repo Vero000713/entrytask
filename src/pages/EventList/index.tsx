@@ -12,13 +12,12 @@ import {
   Card,
   Avatar,
   Badge,
-  Icon,
   Divider,
   Button,
   ListItem,
 } from '@rneui/themed';
 import Header from '../../components/Header';
-
+import Icon from 'react-native-vector-icons/AntDesign';
 const { width } = Dimensions.get('window');
 
 const EventList = () => {
@@ -100,10 +99,9 @@ const EventList = () => {
       <View style={styles.timeRow}>
         <Icon
           name="calendar"
-          type="font-awesome"
           size={16}
           color="#666"
-          containerStyle={styles.timeIcon}
+          style={styles.timeIcon}
         />
         <Text style={styles.timeText}>{item.dateRange}</Text>
       </View>
@@ -124,12 +122,8 @@ const EventList = () => {
           style={[styles.goingButton, item.isGoing && styles.goingButtonActive]}
           onPress={() => handleGoingPress(item)}
         >
-          <Icon
-            name="check"
-            type="font-awesome"
-            size={16}
-            color={item.isGoing ? '#fff' : '#4CAF50'}
-          />
+          <Icon name="checkcircle" size={24} color={item.isGoing ? "#AC8EC9" : "#000"} />  
+        
           <Text style={[
             styles.goingButtonText,
             item.isGoing && styles.goingButtonTextActive
@@ -144,13 +138,12 @@ const EventList = () => {
         >
           <Icon
             name="heart"
-            type="font-awesome"
             size={16}
             color="#FF5252"
           />
-          {/* <Text style={styles.likeCount}>
+          <Text style={styles.likeCount}>
             {item.likeCount > 0 ? `${item.likeCount} Likes` : 'Like it'}
-          </Text> */}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
