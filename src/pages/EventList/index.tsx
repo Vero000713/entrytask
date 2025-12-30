@@ -87,7 +87,7 @@ const EventList = () => {
       images: event.images || [],
     }));
   };
-
+// 请求事件列表
   useEffect(() => {
 
 
@@ -131,7 +131,7 @@ const EventList = () => {
       {/* 用户信息行 */}
       <View style={styles.userRow}>
       <Image
-  source={{ uri: secureUrl(item.avatarUrl) }}
+  source={{ uri: secureUrl(item.avatarUrl) || '' }}
   style={styles.avatar}
 />
         <View style={styles.userInfo}>

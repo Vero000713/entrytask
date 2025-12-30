@@ -1,6 +1,10 @@
 // event-list.js
 import ApiClient from './basic.js'; 
 
+
+/**
+ * 获取事件列表
+ */
 async function fetchEvents(options = {}) {
   const {
     token = '78a32ac6c8ff28471a6dbd2f2d4ff0a4', // 默认token
@@ -75,7 +79,7 @@ async function fetchEvents(options = {}) {
 }
 
 /**
- * 获取频道列表（你原有的函数）
+ * 获取频道列表（
  */
 async function fetchChannels() {
   const token = '54124fd193858e46df9a308deb343d9b';
@@ -92,6 +96,45 @@ async function fetchChannels() {
   }
 
 }
+
+ /**
+   * 参与事件
+   * POST /events/{id}/participants
+
+   */
+ async function joinEvent(eventId) {
+  return this.post(`/events/${eventId}/participants`);
+}
+
+/**
+ * 离开事件
+ * DELETE /events/{id}/participants
+
+ */
+async function leaveEvent(eventId) {
+  return this.delete(`/events/${eventId}/participants`);
+}
+
+/**
+ * 点赞事件
+ * POST /events/{id}/likes
+
+ */
+async function likeEvent(eventId) {
+  return this.post(`/events/${eventId}/likes`);
+}
+
+/**
+ * 取消点赞事件
+ * DELETE /events/{id}/likes
+ */
+async function unlikeEvent(eventId) {
+  return this.delete(`/events/${eventId}/likes`);
+}
+
+
+
+
 // fetchChannels().then((data) => {
 //   console.log(data);
 // });

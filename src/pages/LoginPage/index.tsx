@@ -142,12 +142,12 @@ const LoginPage = () => {
               placeholder='Username'
               value={username}
               onChangeText={handleUsernameChange}
-              inputStyle={{
-                color: 'black',          // 输入文字颜色
-                fontSize: 16,            // ✅ 这个会影响placeholder和输入文字
-              }} 
+              inputStyle={styles.inputText} 
               placeholderTextColor="#AC8EC9"
-              leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
+              leftIcon={  <Image
+                source={require('../../../assets/icons/personIcon.png')} // 根据你的图片路径调整
+                style={styles.smallIcon}
+              />}
               containerStyle={styles.inputItem}
             />
             <View style={styles.errorContainer}>
@@ -160,11 +160,12 @@ const LoginPage = () => {
               value={password}
               onChangeText={handlePasswordChange}
               secureTextEntry={true}
-              inputStyle={{
-                fontSize: 16,            // ✅ 这个会影响placeholder和输入文字
-              }} 
+              inputStyle={styles.inputText} 
               placeholderTextColor="#AC8EC9"
-              leftIcon={{ type: 'font-awesome', name: 'chevron-left' }}
+              leftIcon={  <Image
+                source={require('../../../assets/icons/key.png')} // 根据你的图片路径调整
+                style={styles.smallIcon}
+              />}
               containerStyle={styles.inputItem}
             />
             <View style={styles.errorContainer}>
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
     width:"100%",//注意：设置为父元素100%，宽度就撑开了，不然居中没用
     paddingLeft:40,
     paddingRight:40,
-    alignItems: 'center', 
+    
 
   },
   inputWrapper: {
@@ -254,11 +255,17 @@ const styles = StyleSheet.create({
   inputItem:{
     height:40,
     borderWidth: 1,
-    borderColor: 'white',
     borderRadius: 30,  // 圆角
     margin:10,
     lineHeight:40,
+    borderColor: 'white',
 
+
+  },
+  inputText: {
+    color: 'black',          // 输入文字颜色
+    fontSize: 16,   
+    paddingBottom:10      // ✅ 这个会影响placeholder和输入文字
   },
   errorContainer: {
     minHeight: 20,
@@ -276,6 +283,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
    
+  },
+  smallIcon: {
+    width: 16,
+    height: 16,
   },
   button: {
     height: 64,
