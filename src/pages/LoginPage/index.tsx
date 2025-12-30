@@ -16,8 +16,10 @@ const filterImage = require('../../../assets/images/filter_bg.png');
 const loginLogo = require('../../../assets/images/login_logo.png');
 import { Input } from '@rneui/themed';
 import { login } from '../../services/login';
+import { useNavigation } from '@react-navigation/native';
 
 const LoginPage = () => {
+  const navigation = useNavigation();
 
   //处理登陆逻辑
   const [username, setUsername] = useState('');
@@ -85,9 +87,8 @@ const LoginPage = () => {
       console.log('登录返回数据:', data); // 调试用
       
       if (data.success && data.token) {
-        Alert.alert(
-          '登录成功',
-        );
+        // 登录成功后跳转到 EventList
+        navigation.navigate('EventList' as never);
       } else {
         // 登录失败的情况
         const errorMsg = data.error || '未知错误';

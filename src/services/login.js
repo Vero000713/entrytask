@@ -16,8 +16,6 @@ export async function login(username, password) {
       });
       
       if (result.success) {
-        console.log('✅ 登录成功');
-        console.log('返回数据:', result.data);
         
         // 提取token（根据实际返回字段调整）
         const token = result.data.data.token;

@@ -11,9 +11,7 @@ export const STORAGE_KEYS = {
 
 // 用户信息类型
 export interface UserInfo {
-  id: string | number;
   username: string;
-  email?: string;
   avatar?: string;
   // 其他用户字段...
 }

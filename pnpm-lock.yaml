@@ -32,6 +32,9 @@ dependencies:
   react-native:
     specifier: 0.83.1
     version: 0.83.1(@babel/core@7.25.2)(@react-native-community/cli@20.0.0)(@react-native/metro-config@0.83.1)(@types/react@19.2.0)(react@19.2.0)
+  react-native-gesture-handler:
+    specifier: ^2.20.2
+    version: 2.30.0(react-native@0.83.1)(react@19.2.0)
   react-native-safe-area-context:
     specifier: ^5.5.2
     version: 5.5.2(react-native@0.83.1)(react@19.2.0)

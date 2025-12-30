@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -7,43 +6,55 @@ import { createStackNavigator } from '@react-navigation/stack';
 import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
 
-
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
+  // 在 AppNavigator 文件（index.js）开头添加
+console.log('AppNavigator 文件被加载');
+
+// 检查导入的组件是否存在
+console.log('LoginPage:', LoginPage);
+console.log('EventList:', EventList);
+console.log('LoginPage 类型:', typeof LoginPage);
+
+console.log('EventList 类型:', typeof EventList);
   return (
-    <Stack.Navigator 
-      initialRouteName="Login"
-      screenOptions={{
-        // 全局导航栏样式
-        headerStyle: {
-          backgroundColor: '#007AFF',
-        },
-        headerTintColor: '#fff',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-        },
-      }}
-    >
-      {/* 登录页 - 隐藏导航栏 */}
-      <Stack.Screen 
-        name="Login" 
-        component={LoginPage}
-        options={{
-          headerShown: false, // 登录页不显示导航栏
+    <NavigationContainer>
+      <Stack.Navigator 
+        initialRouteName="Login"
+        screenOptions={{
+          // 全局导航栏样式
+          headerStyle: {
+            backgroundColor: '#8560A9', // 使用你的主题色
+          },
+          headerTintColor: '#fff',
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
+          headerBackTitleVisible: false, // iOS 隐藏返回按钮文字
         }}
-      />
-      
-      {/* 事件列表页 */}
-      <Stack.Screen 
-        name="EventList" 
-        component={EventList}
-        options={{
-          title: '事件列表',
-          // 可添加其他选项，如 headerLeft: null 隐藏返回按钮
-        }}
-      />
-    </Stack.Navigator>
+      >
+        {/* 登录页 - 隐藏导航栏 */}
+        <Stack.Screen 
+          name="Login" 
+          component={LoginPage}
+          options={{
+            headerShown: false,
+          }}
+        />
+        
+        {/* 事件列表页 */}
+        <Stack.Screen 
+          name="EventList" 
+          component={EventList}
+          options={{
+            title: '事件列表',
+            // 如果要隐藏导航栏，取消注释下面这行
+            headerShown: false,
+          }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 };
 

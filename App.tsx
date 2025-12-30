@@ -18,15 +18,15 @@ import { Button, Text } from '@rneui/themed';
 import LoginPage from './src/pages/LoginPage';
 import EventList from './src/pages/EventList'
 import { NavigationContainer } from '@react-navigation/native';
-import AppNavigator from './src/navigation';
+import AppNavigator from './src/navigation/index';
 
 
 const App = () => {
   return (
-     <LoginPage>
-
-      </LoginPage> 
-   
+    <SafeAreaProvider>
+      <StatusBar barStyle="light-content" backgroundColor="#8560A9" />
+      <AppNavigator />
+    </SafeAreaProvider>
   );
 };
 

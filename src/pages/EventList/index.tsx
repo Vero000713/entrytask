@@ -87,7 +87,7 @@ const EventList = () => {
       images: event.images || [],
     }));
   };
-// 请求事件列表
+  // 请求事件列表
   useEffect(() => {
 
 
@@ -130,10 +130,10 @@ const EventList = () => {
     <View style={styles.cardItem}>
       {/* 用户信息行 */}
       <View style={styles.userRow}>
-      <Image
-  source={{ uri: secureUrl(item.avatarUrl) || '' }}
-  style={styles.avatar}
-/>
+        <Image
+          source={{ uri: secureUrl(item.avatarUrl) || '' }}
+          style={styles.avatar}
+        />
         <View style={styles.userInfo}>
           <Text style={styles.username}>{item.username}</Text>
 
@@ -185,7 +185,7 @@ const EventList = () => {
             styles.goingButtonText,
             item.isGoing && styles.goingButtonTextActive
           ]}>
-            {item.isGoing ?  'I am going!':`${item.goingCount} Going`}
+            {item.isGoing ? 'I am going!' : `${item.goingCount} Going`}
           </Text>
         </TouchableOpacity>
 
@@ -202,12 +202,12 @@ const EventList = () => {
             style={styles.smallIcon}
 
           />
-     
+
 
           <Text style={styles.likeCount}>
-            {item.isLiked? 'Like it': `${item.likeCount} Likes`  }
+            {item.isLiked ? 'Like it' : `${item.likeCount} Likes`}
           </Text>
-          <Text>{item.isLiked }</Text>
+          <Text>{item.isLiked}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -376,8 +376,8 @@ const styles = StyleSheet.create({
     color: "#AC8EC9",
 
   },
-  goingButtonTextActive:{
-    color:'black'
+  goingButtonTextActive: {
+    color: 'black'
   },
   likeButton: {
     flexDirection: 'row',
