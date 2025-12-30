@@ -32,21 +32,39 @@ const MePage = () => {
     >
       <Tab.Item
       style={styles.tabItem}
-        title="Like"
-        titleStyle={styles.tabItemTitle}
-      
+        title={
+          <View style={styles.tabTitleContainer}>
+            <Image
+              source={require('../../../assets/icons/heart.png')}
+              style={{width: 16, height: 16, marginRight: 6,}}
+            />
+            <Text style={styles.tabItemTitle}>Like</Text>
+          </View>
+        }
       />
       <Tab.Item
       style={styles.tabItem}
-        title="Going"
-        titleStyle={styles.tabItemTitle}
-      
+        title={
+          <View style={styles.tabTitleContainer}>
+            <Image
+              source={require('../../../assets/icons/check.png')}
+              style={styles.tabIcon}
+            />
+            <Text style={styles.tabItemTitle}>Going</Text>
+          </View>
+        }
       />
       <Tab.Item
       style={styles.tabItem}
-        title="Past"
-        titleStyle={styles.tabItemTitle}
-    
+        title={
+          <View style={styles.tabTitleContainer}>
+            <Image
+              source={require('../../../assets/icons/footprint.png')}
+              style={styles.tabIcon}
+            />
+            <Text style={styles.tabItemTitle}>Past</Text>
+          </View>
+        }
       />
     </Tab>
 
@@ -104,6 +122,8 @@ const styles = StyleSheet.create({
       color: '#8560A9',
     },
     tabContainer: {
+        height: 50,
+        alignItems: 'center',
         marginTop: 25,
      borderTopWidth: 1,
      borderTopColor: '#E8E8E8',
@@ -112,6 +132,16 @@ const styles = StyleSheet.create({
     },
     tabItem: {
     
+    },
+    tabTitleContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    tabIcon: {
+      width: 20,
+      height: 20,
+      marginRight: 6,
     },
     tabItemTitle: {
       fontSize: 12,
