@@ -35,6 +35,9 @@ dependencies:
   react-native-gesture-handler:
     specifier: ^2.20.2
     version: 2.30.0(react-native@0.83.1)(react@19.2.0)
+  react-native-paper:
+    specifier: ^5.14.5
+    version: 5.14.5(react-native-safe-area-context@5.5.2)(react-native@0.83.1)(react@19.2.0)
   react-native-safe-area-context:
     specifier: ^5.5.2
     version: 5.5.2(react-native@0.83.1)(react@19.2.0)
@@ -1414,6 +1417,16 @@ packages:
   /@bcoe/v8-coverage@0.2.3:
     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
     dev: true
+
+  /@callstack/react-theme-provider@3.0.9(react@19.2.0):
+    resolution: {integrity: sha512-tTQ0uDSCL0ypeMa8T/E9wAZRGKWj8kXP7+6RYgPTfOPs9N07C9xM8P02GJ3feETap4Ux5S69D9nteq9mEj86NA==}
+    peerDependencies:
+      react: '>=16.3.0'
+    dependencies:
+      deepmerge: 3.3.0
+      hoist-non-react-statics: 3.3.2
+      react: 19.2.0
+    dev: false
 
   /@egjs/hammerjs@2.0.17:
     resolution: {integrity: sha512-XQsZgjm2EcVUiZQf11UBJQfmZeEmOW8DpI1gsFeln6w0ae0ii4dMQEQ0kjl6DspdWX1aGY1/loyXnP0JS06e/A==}
@@ -3320,6 +3333,11 @@ packages:
   /deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
     dev: true
+
+  /deepmerge@3.3.0:
+    resolution: {integrity: sha512-GRQOafGHwMHpjPx9iCvTgpu9NojZ49q794EEL94JVEw6VaeA8XTUyBKvAkOOjBX9oJNiV6G3P+T+tihFjo2TqA==}
+    engines: {node: '>=0.10.0'}
+    dev: false
 
   /deepmerge@4.3.1:
     resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
@@ -5873,6 +5891,21 @@ packages:
       invariant: 2.2.4
       react: 19.2.0
       react-native: 0.83.1(@babel/core@7.25.2)(@react-native-community/cli@20.0.0)(@react-native/metro-config@0.83.1)(@types/react@19.2.0)(react@19.2.0)
+    dev: false
+
+  /react-native-paper@5.14.5(react-native-safe-area-context@5.5.2)(react-native@0.83.1)(react@19.2.0):
+    resolution: {integrity: sha512-eaIH5bUQjJ/mYm4AkI6caaiyc7BcHDwX6CqNDi6RIxfxfWxROsHpll1oBuwn/cFvknvA8uEAkqLk/vzVihI3AQ==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+      react-native-safe-area-context: '*'
+    dependencies:
+      '@callstack/react-theme-provider': 3.0.9(react@19.2.0)
+      color: 3.2.1
+      react: 19.2.0
+      react-native: 0.83.1(@babel/core@7.25.2)(@react-native-community/cli@20.0.0)(@react-native/metro-config@0.83.1)(@types/react@19.2.0)(react@19.2.0)
+      react-native-safe-area-context: 5.5.2(react-native@0.83.1)(react@19.2.0)
+      use-latest-callback: 0.2.6(react@19.2.0)
     dev: false
 
   /react-native-ratings@8.1.0(react-native@0.83.1)(react@19.2.0):

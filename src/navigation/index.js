@@ -5,7 +5,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 // 导入页面组件
 import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
-
+import MePage from '../pages/MePage/MePage';
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
@@ -53,6 +53,15 @@ console.log('EventList 类型:', typeof EventList);
             headerShown: false,
           }}
         />
+        <Stack.Screen 
+          name="MePage" 
+          component={MePage}
+          options={{
+            title: '我的',
+            headerShown: false,
+          }}
+        />
+
       </Stack.Navigator>
     </NavigationContainer>
   );

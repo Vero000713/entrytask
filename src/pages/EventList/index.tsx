@@ -21,6 +21,7 @@ import {
 } from '@rneui/themed';
 import Header from '../../components/Header';
 
+import ApiClient from '../../services/basic';
 const { width } = Dimensions.get('window');
 
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -112,129 +113,21 @@ const EventList = () => {
   }, []);
 
   // 处理参加按钮点击
-  const handleGoingPress = async (item: any) => {
-    const eventId = item.id;
-    const currentIsGoing = item.isGoing;
-    
-    // 乐观更新：先更新 UI
-    setActivities(prevActivities => 
-      prevActivities.map(activity => {
-        if (activity.id === eventId) {
-          const newIsGoing = !currentIsGoing;
-          return {
-            ...activity,
-            isGoing: newIsGoing,
-            goingCount: newIsGoing 
-              ? activity.goingCount + 1 
-              : Math.max(0, activity.goingCount - 1)
-          };
-        }
-        return activity;
-      })
-    );
-
-    try {
-      // 调用相应的 API
-      const result = currentIsGoing 
-        ? await leaveEvent(eventId)
-        : await joinEvent(eventId);
-
-      if (!result.success) {
-        // 如果 API 调用失败，回滚状态
-        setActivities(prevActivities => 
-          prevActivities.map(activity => {
-            if (activity.id === eventId) {
-              return {
-                ...activity,
-                isGoing: currentIsGoing,
-                goingCount: item.goingCount
-              };
-            }
-            return activity;
-          })
-        );
-        Alert.alert('操作失败', result.error || '请稍后重试');
-      }
-    } catch (error) {
-      // 如果发生异常，回滚状态
-      setActivities(prevActivities => 
-        prevActivities.map(activity => {
-          if (activity.id === eventId) {
-            return {
-              ...activity,
-              isGoing: currentIsGoing,
-              goingCount: item.goingCount
-            };
-          }
-          return activity;
-        })
-      );
-      console.error('参加/离开事件失败:', error);
-      Alert.alert('操作失败', '网络请求异常，请稍后重试');
-    }
+  const handleGoingPress = (item: { title: any; }) => {
+    console.log('Going pressed for:', item.title);
+    // 这里可以添加状态更新逻辑
   };
 
   // 处理点赞按钮点击
-  const handleLikePress = async (item: any) => {
-    const eventId = item.id;
-    const currentIsLiked = item.isLiked;
-    
-    // 乐观更新：先更新 UI
-    setActivities(prevActivities => 
-      prevActivities.map(activity => {
-        if (activity.id === eventId) {
-          const newIsLiked = !currentIsLiked;
-          return {
-            ...activity,
-            isLiked: newIsLiked,
-            likeCount: newIsLiked 
-              ? activity.likeCount + 1 
-              : Math.max(0, activity.likeCount - 1)
-          };
-        }
-        return activity;
-      })
-    );
-
-    try {
-      // 调用相应的 API
-      const result = currentIsLiked 
-        ? await unlikeEvent(eventId)
-        : await likeEvent(eventId);
-
-      if (!result.success) {
-        // 如果 API 调用失败，回滚状态
-        setActivities(prevActivities => 
-          prevActivities.map(activity => {
-            if (activity.id === eventId) {
-              return {
-                ...activity,
-                isLiked: currentIsLiked,
-                likeCount: item.likeCount
-              };
-            }
-            return activity;
-          })
-        );
-        Alert.alert('操作失败', result.error || '请稍后重试');
-      }
-    } catch (error) {
-      // 如果发生异常，回滚状态
-      setActivities(prevActivities => 
-        prevActivities.map(activity => {
-          if (activity.id === eventId) {
-            return {
-              ...activity,
-              isLiked: currentIsLiked,
-              likeCount: item.likeCount
-            };
-          }
-          return activity;
-        })
-      );
-      console.error('点赞/取消点赞失败:', error);
-      Alert.alert('操作失败', '网络请求异常，请稍后重试');
-    }
+  const handleLikePress = (item: any) => {
+    console.log('Like pressed for:', item.title);
+    joinEvent(item.id).then((data) => {
+      console.log('joinEvent data:', data);
+    }).catch((error) => {
+      console.error('joinEvent error:', error);
+    });
+    // 这里可以添加状态更新逻辑
+    // 可以调用 API 来切换点赞状态
   };
 
   // 渲染每个活动项
@@ -319,6 +212,7 @@ const EventList = () => {
           <Text style={styles.likeCount}>
             {item.isLiked ? 'Like it' : `${item.likeCount} Likes`}
           </Text>
+          <Text>{item.isLiked}</Text>
         </TouchableOpacity>
       </View>
     </View>
