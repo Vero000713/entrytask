@@ -47,19 +47,10 @@ async function fetchEvents(options = {}) {
     const result = await api.get('/events', queryParams);
     
     if (result.success) {
-      const eventsData = result.data.data;
-      const events = eventsData?.events || [];
-      const eventsCount = events.length;
-      
-      console.log('✅ 获取事件列表成功，数量:', eventsCount);
-      console.log(eventsData);
-      const firstEvent = events;
-
-      console.log('第一个事件:', firstEvent);
-      
+      console.log('✅ 获取事件列表成功，数量:', 11111);
       return {
         success: true,
-        data: eventsData,
+        data: result.data.data,
         status: result.status,
         message: '获取成功'
       };
@@ -105,6 +96,6 @@ async function fetchChannels() {
 //   console.log(data);
 // });
 fetchEvents().then((data) => {
-  
+  console.log(data);
 });
 export { fetchEvents, fetchChannels };

@@ -27,8 +27,9 @@ const { width } = Dimensions.get('window');
 
 import Icon from 'react-native-vector-icons/FontAwesome';
 import IconFA from 'react-native-vector-icons/FontAwesome';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-
+//react native 只支持https图片，所以需要将http转为https
 const secureUrl = (url: string) => {
   if (!url) return null;
   // 如果已经是 https 就直接返回
@@ -214,17 +215,17 @@ const EventList = () => {
 
   if (loading) {
     return (
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         <Header />
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>加载中...</Text>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Header />
       <ScrollView>
         <FlatList
@@ -240,7 +241,7 @@ const EventList = () => {
           }
         />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
