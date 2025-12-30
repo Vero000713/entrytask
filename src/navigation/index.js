@@ -21,7 +21,7 @@ console.log('EventList 类型:', typeof EventList);
   return (
     <NavigationContainer>
       <Stack.Navigator 
-        initialRouteName="Login"
+        initialRouteName="MePage"
         screenOptions={{
           // 全局导航栏样式
           headerStyle: {

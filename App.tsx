@@ -20,12 +20,12 @@ import EventList from './src/pages/EventList'
 import { NavigationContainer } from '@react-navigation/native';
 import AppNavigator from './src/navigation/index';
 
-
 const App = () => {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" backgroundColor="#8560A9" />
       <AppNavigator />
+     
     </SafeAreaProvider>
   );
 };

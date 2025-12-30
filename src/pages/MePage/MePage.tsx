@@ -1,12 +1,15 @@
 import React from 'react';
 import { View, Text, SafeAreaView ,StyleSheet,Image} from 'react-native';
 import HomeHeader from '../../components/HomeHeader';
+import { Tab,TabView } from '@rneui/themed';
 import { Button } from '@rneui/themed';
     import { Card } from '@rneui/themed';
 const MePage = () => {
+    const [index, setIndex] = React.useState(0);
     return (
         <SafeAreaView style={styles.container}>
           <HomeHeader />
+          {/* profile 部分 */}
           <View style={styles.profileContainer}>
          
           <Image source={require('../../../assets/icons/default.png')} style={styles.profileImage} />
@@ -21,6 +24,43 @@ const MePage = () => {
           </Text>
 </View>
         </View>
+           {/* tab 部分 */}
+        <Tab
+      value={index}
+      onChange={(e) => setIndex(e)}
+      style={styles.tabContainer}
+    >
+      <Tab.Item
+      style={styles.tabItem}
+        title="Like"
+        titleStyle={styles.tabItemTitle}
+      
+      />
+      <Tab.Item
+      style={styles.tabItem}
+        title="Going"
+        titleStyle={styles.tabItemTitle}
+      
+      />
+      <Tab.Item
+      style={styles.tabItem}
+        title="Past"
+        titleStyle={styles.tabItemTitle}
+    
+      />
+    </Tab>
+
+    <TabView value={index} onChange={setIndex} animationType="spring">
+      <TabView.Item style={{ backgroundColor: 'white', width: '100%' }}>
+        <Text >like</Text>
+      </TabView.Item>
+      <TabView.Item style={{ backgroundColor: 'white', width: '100%' }}>
+        <Text >going</Text>
+      </TabView.Item>
+      <TabView.Item style={{ backgroundColor: 'white', width: '100%' }}>
+        <Text >past</Text>
+      </TabView.Item>
+    </TabView>
         </SafeAreaView>
       );
 };
@@ -62,6 +102,20 @@ const styles = StyleSheet.create({
       alignSelf: 'center',
       fontSize: 14,
       color: '#8560A9',
+    },
+    tabContainer: {
+        marginTop: 25,
+     borderTopWidth: 1,
+     borderTopColor: '#E8E8E8',
+     borderBottomWidth: 1,
+     borderBottomColor: '#E8E8E8',
+    },
+    tabItem: {
+    
+    },
+    tabItemTitle: {
+      fontSize: 12,
+      color: '#8C8C8C',
     },
   });
 
