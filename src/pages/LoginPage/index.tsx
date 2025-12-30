@@ -143,6 +143,7 @@ const LoginPage = () => {
               value={username}
               onChangeText={handleUsernameChange}
               inputStyle={styles.inputText} 
+              inputContainerStyle={styles.inputContainer}
               placeholderTextColor="#AC8EC9"
               leftIcon={  <Image
                 source={require('../../../assets/icons/personIcon.png')} // 根据你的图片路径调整
@@ -161,6 +162,7 @@ const LoginPage = () => {
               onChangeText={handlePasswordChange}
               secureTextEntry={true}
               inputStyle={styles.inputText} 
+              inputContainerStyle={styles.inputContainer}
               placeholderTextColor="#AC8EC9"
               leftIcon={  <Image
                 source={require('../../../assets/icons/key.png')} // 根据你的图片路径调整
@@ -204,8 +206,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
-    // 可以调整滤镜效果
-    opacity: 0.9, // 控制透明度
+  
   },
   content: {
     flex: 1,
@@ -264,14 +265,20 @@ const styles = StyleSheet.create({
   },
   inputText: {
     color: 'black',          // 输入文字颜色
-    fontSize: 16,   
-    paddingBottom:10      // ✅ 这个会影响placeholder和输入文字
+    fontSize: 16,
+    marginBottom:10,
+  },
+  inputContainer: {
+    borderBottomWidth: 0,    // 移除默认的下划线
+    alignItems: 'center',    // 垂直居中对齐
+    paddingHorizontal: 0,
+   
   },
   errorContainer: {
-    minHeight: 20,
+    minHeight: 15,
     justifyContent: 'flex-start',
     paddingLeft: 20,
-    paddingTop: 2,
+
   },
   errorText: {
     color: 'red',
@@ -286,7 +293,9 @@ const styles = StyleSheet.create({
   },
   smallIcon: {
     width: 16,
-    height: 16,
+    height: 16, 
+    marginBottom:10,
+    
   },
   button: {
     height: 64,
