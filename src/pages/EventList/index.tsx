@@ -371,11 +371,12 @@ const styles = StyleSheet.create({
     color: "#AC8EC9"
   },
   goingButtonText: {
-    marginLeft: 8,
+    fontSize: 12,
+    color: "#AC8EC9",
 
   },
-  goingButtonTextActive: {
-    color: "#AC8EC9"
+  goingButtonTextActive:{
+    color:'black'
   },
   likeButton: {
     flexDirection: 'row',
@@ -385,10 +386,8 @@ const styles = StyleSheet.create({
 
   },
   likeCount: {
-    marginLeft: 8,
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#FF5252',
+    fontSize: 12,
+    color: "#AC8EC9",
   },
   separator: {
     height: 8,
