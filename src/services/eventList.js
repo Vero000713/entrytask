@@ -53,6 +53,9 @@ async function fetchEvents(options = {}) {
       
       console.log('✅ 获取事件列表成功，数量:', eventsCount);
       console.log(eventsData);
+      const firstEvent = events;
+
+      console.log('第一个事件:', firstEvent);
       
       return {
         success: true,

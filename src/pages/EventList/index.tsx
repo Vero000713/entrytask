@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Dimensions,
   Alert,
+  Image,
 } from 'react-native';
 import {
   Card,
@@ -19,10 +20,23 @@ import {
 
 } from '@rneui/themed';
 import Header from '../../components/Header';
-import Icon from 'react-native-vector-icons/AntDesign';
+
 import { fetchEvents } from '../../services/eventList';
 import ApiClient from '../../services/basic';
 const { width } = Dimensions.get('window');
+
+import Icon from 'react-native-vector-icons/FontAwesome';
+import IconFA from 'react-native-vector-icons/FontAwesome';
+
+
+const secureUrl = (url: string) => {
+  if (!url) return null;
+  // 如果已经是 https 就直接返回
+  if (url.startsWith('https://')) return url;
+  // 将 http 转为 https
+  return url.replace('http://', 'https://');
+};
+
 
 const EventList = () => {
   const [activities, setActivities] = useState<any[]>([]);
@@ -32,7 +46,7 @@ const EventList = () => {
   const formatDateRange = (beginTime: string, endTime: string) => {
     const begin = new Date(beginTime);
     const end = new Date(endTime);
-    
+
     const formatDate = (date: Date) => {
       const day = date.getDate();
       const month = date.toLocaleString('en-US', { month: 'short' });
@@ -44,7 +58,7 @@ const EventList = () => {
 
     const beginStr = formatDate(begin);
     const endStr = formatDate(end);
-    
+
     // 如果同一天，只显示一次日期
     if (begin.toDateString() === end.toDateString()) {
       return `${beginStr} - ${endStr}`;
@@ -54,6 +68,7 @@ const EventList = () => {
 
   // 转换 API 数据格式为组件需要的格式
   const transformEventData = (events: any[]) => {
+
     return events.map((event) => ({
       id: event.id.toString(),
       username: event.creator?.username || event.creator?.name || 'Unknown',
@@ -65,7 +80,7 @@ const EventList = () => {
       goingCount: event.goings_count || 0,
       likeCount: event.likes_count || 0,
       isLiked: event.me_likes || false,
-      avatarUrl: event.creator?.avatar || event.creator?.avatar_url || 'https://randomuser.me/api/portraits/men/32.jpg',
+      avatarUrl: event.creator?.avatar,
       location: event.location,
       locationDetail: event.location_detail,
       images: event.images || [],
@@ -73,6 +88,8 @@ const EventList = () => {
   };
 
   useEffect(() => {
+
+
     const loadEvents = async () => {
       try {
         setLoading(true);
@@ -112,12 +129,10 @@ const EventList = () => {
     <View style={styles.cardItem}>
       {/* 用户信息行 */}
       <View style={styles.userRow}>
-        <Avatar
-          rounded
-          source={{ uri: item.avatarUrl }}
-          size="small"
-          containerStyle={styles.avatar}
-        />
+      <Image
+  source={{ uri: secureUrl(item.avatarUrl) }}
+  style={styles.avatar}
+/>
         <View style={styles.userInfo}>
           <Text style={styles.username}>{item.username}</Text>
 
@@ -129,20 +144,19 @@ const EventList = () => {
       {/* 活动标题 */}
       <Text style={styles.activityTitle}>{item.title}</Text>
 
+
       {/* 时间行 */}
       <View style={styles.timeRow}>
-        <Icon
-          name="calendar"
-          size={16}
-          color="#666"
-          style={styles.timeIcon}
+        <Image
+          source={require('../../../assets/icons/time.png')} // 根据你的图片路径调整
+          style={styles.smallIcon}
         />
         <Text style={styles.timeText}>{item.dateRange}</Text>
       </View>
 
       {/* 描述 */}
       <View style={styles.descriptionContainer}>
-     
+
         <Text style={styles.descriptionText} numberOfLines={3}>
           {item.description}
         </Text>
@@ -156,13 +170,21 @@ const EventList = () => {
           style={[styles.goingButton, item.isGoing && styles.goingButtonActive]}
           onPress={() => handleGoingPress(item)}
         >
-          <Icon name="checkcircle" size={24} color={item.isGoing ? "#AC8EC9" : "#000"} />  
-        
+
+          <Image
+            source={
+              item.isGoing
+                ? require('../../../assets/icons/fill_check.png')
+                : require('../../../assets/icons/check.png')
+            }
+            style={styles.smallIcon}
+
+          />
           <Text style={[
             styles.goingButtonText,
             item.isGoing && styles.goingButtonTextActive
           ]}>
-            {item.goingCount > 0 ? `${item.goingCount} Going` : 'I am going!'}
+            {item.isGoing ?  'I am going!':`${item.goingCount} Going`}
           </Text>
         </TouchableOpacity>
 
@@ -170,14 +192,21 @@ const EventList = () => {
           style={styles.likeButton}
           onPress={() => handleLikePress(item)}
         >
-          <Icon
-            name={item.isLiked ? "heart" : "hearto"}
-            size={16}
-            color={item.isLiked ? "#FF5252" : "#666"}
+          <Image
+            source={
+              item.isLiked
+                ? require('../../../assets/icons/fill_heart.png')
+                : require('../../../assets/icons/heart.png')
+            }
+            style={styles.smallIcon}
+
           />
+     
+
           <Text style={styles.likeCount}>
-            {item.likeCount > 0 ? `${item.likeCount} Likes` : 'Like it'}
+            {item.isLiked? 'Like it': `${item.likeCount} Likes`  }
           </Text>
+          <Text>{item.isLiked }</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -217,7 +246,7 @@ const EventList = () => {
 
 const styles = StyleSheet.create({
   container: {
-   
+
     backgroundColor: '#f5f5f5',
   },
   header: {
@@ -225,7 +254,7 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 10,
     borderBottomWidth: 1,
-    height:50,
+    height: 50,
     borderBottomColor: '#e0e0e0',
   },
   headerTitle: {
@@ -237,10 +266,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
   },
-  cardItem:{
-    padding:20,
-    borderBottomWidth:1,
-    borderBottomColor:"#E8E8E8",
+  cardItem: {
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E8E8E8",
   },
   userRow: {
     flexDirection: 'row',
@@ -249,8 +278,9 @@ const styles = StyleSheet.create({
   },
   avatar: {
     marginRight: 12,
-    height:20,
-    width:20,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
   },
   userInfo: {
     flex: 1,
@@ -262,16 +292,16 @@ const styles = StyleSheet.create({
   },
   channelName: {
 
-    paddingRight:10,
-    paddingLeft:10,
-    height:20,
-    lineHeight:20,
+    paddingRight: 10,
+    paddingLeft: 10,
+    height: 20,
+    lineHeight: 20,
     fontSize: 12,
     color: '#8C6AAE',
     marginTop: 2,
-    borderRadius:20,
-    borderColor:"#D3C1E5",
-    borderWidth:1,
+    borderRadius: 20,
+    borderColor: "#D3C1E5",
+    borderWidth: 1,
   },
 
   badge: {
@@ -298,7 +328,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  timeIcon: {
+  smallIcon: {
+    width: 12,
+    height: 12,
     marginRight: 8,
   },
   timeText: {
@@ -336,14 +368,14 @@ const styles = StyleSheet.create({
 
   },
   goingButtonActive: {
-    color:"#AC8EC9"
+    color: "#AC8EC9"
   },
   goingButtonText: {
     marginLeft: 8,
 
   },
   goingButtonTextActive: {
-      color:"#AC8EC9"
+    color: "#AC8EC9"
   },
   likeButton: {
     flexDirection: 'row',
