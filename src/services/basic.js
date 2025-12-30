@@ -48,30 +48,64 @@ class ApiClient {
       }
     };
 
-    // 处理 body
-    if (fetchOptions.body && typeof fetchOptions.body === 'object') {
-      fetchOptions.body = JSON.stringify(fetchOptions.body);
+    // 对于 DELETE 请求，移除 Content-Type 和 body
+    const isDelete = fetchOptions.method === 'DELETE';
+    if (isDelete) {
+      delete fetchOptions.headers['Content-Type'];
+      delete fetchOptions.body;
+    } else {
+      // 处理 body（非 DELETE 请求）
+      if (fetchOptions.body && typeof fetchOptions.body === 'object') {
+        fetchOptions.body = JSON.stringify(fetchOptions.body);
+      }
     }
 
     try {
       console.log(`📡 请求: ${fetchOptions.method} ${url}`);
       const response = await fetch(url, fetchOptions);
       
-      const data = await response.json().catch(() => ({}));
+      // 处理响应：DELETE 请求可能返回空响应体或 204 No Content
+      let data = {};
+      const contentType = response.headers.get('content-type');
+      const contentLength = response.headers.get('content-length');
       
-      if (!response.ok) {
+      // 只有当响应有内容时才尝试解析 JSON
+      if (contentType && contentType.includes('application/json')) {
+        try {
+          const text = await response.text();
+          if (text) {
+            data = JSON.parse(text);
+          }
+        } catch (parseError) {
+          console.log('⚠️ JSON 解析失败，可能是空响应:', parseError);
+        }
+      } else if (contentLength && parseInt(contentLength) > 0) {
+        // 如果有内容长度，尝试解析
+        try {
+          const text = await response.text();
+          if (text) {
+            data = JSON.parse(text);
+          }
+        } catch (parseError) {
+          console.log('⚠️ JSON 解析失败:', parseError);
+        }
+      }
+      
+      // 204 No Content 或 200 OK 都视为成功
+      if (!response.ok && response.status !== 204) {
         return {
           success: false,
           status: response.status,
-          error: data.error || data.message || '请求失败',
+          error: data.error || data.msg || data.message || '请求失败',
           data
         };
       }
 
+      // DELETE 请求成功（204 或 200）
       return {
         success: true,
         status: response.status,
-        data
+        data: data || {}
       };
 
     } catch (error) {
@@ -115,7 +149,13 @@ class ApiClient {
 
   // DELETE 请求
   async delete(endpoint) {
-    return this.request(endpoint, { method: 'DELETE' });
+    return this.request(endpoint, { 
+      method: 'DELETE',
+      headers: {
+        // DELETE 请求通常不需要 Content-Type
+        'Accept': 'application/json'
+      }
+    });
   }
 }
 export default ApiClient;
