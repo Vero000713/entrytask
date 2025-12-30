@@ -1,7 +1,6 @@
-
 // event-list.js
 import ApiClient from './basic.js'; 
-
+import { Storage } from '../utils/storage';
 
 // 登录函数
 export async function login(username, password) {
@@ -22,10 +21,21 @@ export async function login(username, password) {
         
         if (token) {
           console.log(`🎫 Token: ${token.substring(0, 30)}...`);
+          
+          // 保存用户名和token到storage
+          const userInfo = result.data.user || { username };
+          const saveSuccess = await Storage.setAuthData(token, userInfo);
+          
+          if (saveSuccess) {
+            console.log('✅ 登录信息已保存到storage');
+          } else {
+            console.log('⚠️  登录信息保存失败');
+          }
+          
           return {
             success: true,
             token,
-            userInfo: result.data.user || { username }
+            userInfo
           };
         } else {
           console.log('⚠️  登录成功但没有返回token');
@@ -49,12 +59,5 @@ export async function login(username, password) {
       };
     }
   }
-  
-
-//测试代码
-
-login('user_1', '123456').then(data => {
-  console.log('登录数据:', data);
-});
   
 export default login;

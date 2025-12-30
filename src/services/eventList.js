@@ -1,13 +1,11 @@
 // event-list.js
-import ApiClient from './basic.js'; 
-
+import ApiClient from './basic.js';
 
 /**
  * 获取事件列表
  */
 async function fetchEvents(options = {}) {
   const {
-    token = '78a32ac6c8ff28471a6dbd2f2d4ff0a4', // 默认token
     channels = '',
     offset = 0,
     limit = 10,
@@ -15,8 +13,8 @@ async function fetchEvents(options = {}) {
     after = null
   } = options;
 
-  // 创建API实例
-  const api = new ApiClient(token);
+  // 创建API实例（token 会通过请求拦截器自动添加）
+  const api = new ApiClient();
   
   // 构建查询参数
   const queryParams = {};
@@ -51,7 +49,7 @@ async function fetchEvents(options = {}) {
     const result = await api.get('/events', queryParams);
     
     if (result.success) {
-      console.log('✅ 获取事件列表成功，数量:', 11111);
+   
       return {
         success: true,
         data: result.data.data,
@@ -79,11 +77,11 @@ async function fetchEvents(options = {}) {
 }
 
 /**
- * 获取频道列表（
+ * 获取频道列表
  */
 async function fetchChannels() {
-  const token = '54124fd193858e46df9a308deb343d9b';
-  const api = new ApiClient(token);
+  
+  const api = new ApiClient();
   
   const result = await api.get('/channels');
   
@@ -97,31 +95,31 @@ async function fetchChannels() {
 
 }
 
- /**
-   * 参与事件
-   * POST /events/{id}/participants
-
-   */
- async function joinEvent(eventId) {
-  return this.post(`/events/${eventId}/participants`);
+/**
+ * 参与事件
+ * POST /events/{id}/participants
+ */
+async function joinEvent(eventId) {
+  const api = new ApiClient();
+  return api.post(`/events/${eventId}/participants`);
 }
 
 /**
  * 离开事件
  * DELETE /events/{id}/participants
-
  */
 async function leaveEvent(eventId) {
-  return this.delete(`/events/${eventId}/participants`);
+  const api = new ApiClient();
+  return api.delete(`/events/${eventId}/participants`);
 }
 
 /**
  * 点赞事件
  * POST /events/{id}/likes
-
  */
 async function likeEvent(eventId) {
-  return this.post(`/events/${eventId}/likes`);
+  const api = new ApiClient();
+  return api.post(`/events/${eventId}/likes`);
 }
 
 /**
@@ -129,16 +127,11 @@ async function likeEvent(eventId) {
  * DELETE /events/{id}/likes
  */
 async function unlikeEvent(eventId) {
-  return this.delete(`/events/${eventId}/likes`);
+  const api = new ApiClient();
+  return api.delete(`/events/${eventId}/likes`);
 }
 
 
 
 
-// fetchChannels().then((data) => {
-//   console.log(data);
-// });
-fetchEvents().then((data) => {
-  console.log(data);
-});
-export { fetchEvents, fetchChannels };
+export { fetchEvents, fetchChannels, joinEvent, leaveEvent, likeEvent, unlikeEvent };

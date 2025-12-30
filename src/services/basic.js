@@ -17,6 +17,14 @@ class ApiClient {
   async request(endpoint, options = {}) {
     const url = `${this.baseUrl}${endpoint}`;
     
+    // 请求拦截器：自动从 storage 获取 token
+    let requestToken = this.token;
+    if (!requestToken) {
+      // 动态导入 Storage 避免循环依赖
+      const { Storage } = await import('../utils/storage');
+      requestToken = await Storage.getToken();
+    }
+    
     const defaultOptions = {
       method: 'GET',
       headers: {
@@ -27,8 +35,8 @@ class ApiClient {
     };
 
     // 添加 token
-    if (this.token) {
-      defaultOptions.headers['X-BLACKCAT-TOKEN'] = this.token;
+    if (requestToken) {
+      defaultOptions.headers['X-BLACKCAT-TOKEN'] = requestToken;
     }
 
     const fetchOptions = {
