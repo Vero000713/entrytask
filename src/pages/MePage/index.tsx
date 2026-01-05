@@ -20,7 +20,6 @@ const MePage = () => {
         1: false,
         2: false,
     });
-    const [loadedTabs, setLoadedTabs] = useState<Set<number>>(new Set());
 
     // 获取用户信息
     useEffect(() => {
@@ -33,13 +32,8 @@ const MePage = () => {
         });
     }, []);
 
-    // 根据 tab index 获取对应的事件列表
+    // 根据 tab index 获取对应的事件列表（每次切换 tab 都重新请求）
     useEffect(() => {
-        // 如果已经加载过，不重复加载
-        if (loadedTabs.has(index)) {
-            return;
-        }
-
         const loadEvents = async () => {
             let type: 'liked' | 'going' | 'past';
             let setState: (data: any[]) => void;
@@ -67,7 +61,6 @@ const MePage = () => {
                 if (result.success && result.data?.events) {
                     const transformedData = transformEventData(result.data.events);
                     setState(transformedData);
-                    setLoadedTabs(prev => new Set(prev).add(index));
                 } else {
                     Alert.alert('错误', result.message || '获取事件列表失败');
                 }
@@ -113,6 +106,7 @@ const MePage = () => {
                         events={likedEvents} 
                         loading={loading[0]} 
                         onEventsUpdate={(updated) => handleEventsUpdate(updated, 0)}
+                        isLikesTab={true}
                     />
                 </TabView.Item>
                 <TabView.Item style={styles.tabViewItem}>
@@ -120,6 +114,7 @@ const MePage = () => {
                         events={goingEvents} 
                         loading={loading[1]} 
                         onEventsUpdate={(updated) => handleEventsUpdate(updated, 1)}
+                        isGoingTab={true}
                     />
                 </TabView.Item>
                 <TabView.Item style={styles.tabViewItem}>

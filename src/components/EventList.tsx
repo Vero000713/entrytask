@@ -59,9 +59,11 @@ interface EventListProps {
   events?: any[]; // 外部传入的事件数据（已转换格式）
   loading?: boolean; // 外部传入的加载状态
   onEventsUpdate?: (updatedEvents: any[]) => void; // 当事件状态更新时的回调
+  isLikesTab?: boolean; // 是否是 likes tab，用于取消点赞时移除事件
+  isGoingTab?: boolean; // 是否是 going tab，用于取消参与时移除事件
 }
 
-const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: externalLoading, onEventsUpdate }) => {
+const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: externalLoading, onEventsUpdate, isLikesTab = false, isGoingTab = false }) => {
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -116,17 +118,24 @@ const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: 
       if (result.success) {
         // API 调用成功，更新 activities 中对应事件的状态
         setActivities(prevActivities => {
-          const updated = prevActivities.map(activity =>
-            activity.id === eventId
-              ? {
-                  ...activity,
-                  isGoing: !isCurrentlyGoing,
-                  goingCount: isCurrentlyGoing
-                    ? Math.max(0, activity.goingCount - 1)
-                    : activity.goingCount + 1,
-                }
-              : activity
-          );
+          let updated;
+          if (isCurrentlyGoing && isGoingTab) {
+            // 如果是在 going tab 中取消参与，从列表中移除
+            updated = prevActivities.filter(activity => activity.id !== eventId);
+          } else {
+            // 否则更新状态
+            updated = prevActivities.map(activity =>
+              activity.id === eventId
+                ? {
+                    ...activity,
+                    isGoing: !isCurrentlyGoing,
+                    goingCount: isCurrentlyGoing
+                      ? Math.max(0, activity.goingCount - 1)
+                      : activity.goingCount + 1,
+                  }
+                : activity
+            );
+          }
           // 如果有外部数据更新回调，调用它
           if (onEventsUpdate) {
             onEventsUpdate(updated);
@@ -160,17 +169,24 @@ const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: 
       if (result.success) {
         // API 调用成功，更新 activities 中对应事件的状态
         setActivities(prevActivities => {
-          const updated = prevActivities.map(activity =>
-            activity.id === eventId
-              ? {
-                  ...activity,
-                  isLiked: !isCurrentlyLiked,
-                  likeCount: isCurrentlyLiked
-                    ? Math.max(0, activity.likeCount - 1)
-                    : activity.likeCount + 1,
-                }
-              : activity
-          );
+          let updated;
+          if (isCurrentlyLiked && isLikesTab) {
+            // 如果是在 likes tab 中取消点赞，从列表中移除
+            updated = prevActivities.filter(activity => activity.id !== eventId);
+          } else {
+            // 否则更新状态
+            updated = prevActivities.map(activity =>
+              activity.id === eventId
+                ? {
+                    ...activity,
+                    isLiked: !isCurrentlyLiked,
+                    likeCount: isCurrentlyLiked
+                      ? Math.max(0, activity.likeCount - 1)
+                      : activity.likeCount + 1,
+                  }
+                : activity
+            );
+          }
           // 如果有外部数据更新回调，调用它
           if (onEventsUpdate) {
             onEventsUpdate(updated);
@@ -198,7 +214,7 @@ const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: 
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>加载中...</Text>
+        <Text style={styles.loadingText}>Loading...</Text>
       </View>
     );
   }
