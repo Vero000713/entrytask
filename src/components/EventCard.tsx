@@ -1,0 +1,219 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
+
+//react native 只支持https图片，所以需要将http转为https
+const secureUrl = (url: string | undefined): string => {
+  if (!url) return '';
+  // 如果已经是 https 就直接返回
+  if (url.startsWith('https://')) return url;
+  // 将 http 转为 https
+  return url.replace('http://', 'https://');
+};
+
+interface EventCardProps {
+  item: {
+    id: string;
+    username: string;
+    channel: string;
+    title: string;
+    dateRange: string;
+    description: string;
+    isGoing: boolean;
+    goingCount: number;
+    likeCount: number;
+    isLiked: boolean;
+    avatarUrl?: string;
+    location?: string;
+    locationDetail?: string;
+    images?: string[];
+  };
+  onGoingPress: (item: any) => void;
+  onLikePress: (item: any) => void;
+}
+
+const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }) => {
+  return (
+    <View style={styles.cardItem}>
+      {/* 用户信息行 */}
+      <View style={styles.userRow}>
+        <Image
+          source={{ uri: secureUrl(item.avatarUrl) }}
+          style={styles.avatar}
+        />
+        <View style={styles.userInfo}>
+          <Text style={styles.username}>{item.username}</Text>
+        </View>
+        <Text style={styles.channelName}>{item.channel}</Text>
+      </View>
+
+      {/* 活动标题 */}
+      <Text style={styles.activityTitle}>{item.title}</Text>
+
+      {/* 时间行 */}
+      <View style={styles.timeRow}>
+        <Image
+          source={require('../../assets/icons/time.png')}
+          style={styles.smallIcon}
+        />
+        <Text style={styles.timeText}>{item.dateRange}</Text>
+      </View>
+
+      {/* 描述 */}
+      <View style={styles.descriptionContainer}>
+        <Text style={styles.descriptionText} numberOfLines={3}>
+          {item.description}
+        </Text>
+      </View>
+
+      {/* 操作按钮行 */}
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={[styles.goingButton, item.isGoing && styles.goingButtonActive]}
+          onPress={() => onGoingPress(item)}
+        >
+          <Image
+            source={
+              item.isGoing
+                ? require('../../assets/icons/fill_check.png')
+                : require('../../assets/icons/check.png')
+            }
+            style={styles.smallIcon}
+          />
+          <Text style={[
+            styles.goingButtonText,
+            item.isGoing && styles.goingButtonTextActive
+          ]}>
+            {item.isGoing ? 'I am going!' : `${item.goingCount} Going`}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.likeButton}
+          onPress={() => onLikePress(item)}
+        >
+          <Image
+            source={
+              item.isLiked
+                ? require('../../assets/icons/fill_heart.png')
+                : require('../../assets/icons/heart.png')
+            }
+            style={styles.smallIcon}
+          />
+          <Text style={styles.likeCount}>
+            {item.isLiked ? 'Like it' : `${item.likeCount} Likes`}
+          </Text>
+          <Text>{item.isLiked}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  cardItem: {
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E8E8E8",
+  },
+  userRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  avatar: {
+    marginRight: 12,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+  },
+  userInfo: {
+    flex: 1,
+  },
+  username: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#333',
+  },
+  channelName: {
+    paddingRight: 10,
+    paddingLeft: 10,
+    height: 20,
+    lineHeight: 20,
+    fontSize: 12,
+    color: '#8C6AAE',
+    marginTop: 2,
+    borderRadius: 20,
+    borderColor: "#D3C1E5",
+    borderWidth: 1,
+  },
+  activityTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 12,
+    lineHeight: 24,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  smallIcon: {
+    width: 12,
+    height: 12,
+    marginRight: 8,
+  },
+  timeText: {
+    fontSize: 12,
+    color: '#8560A9',
+  },
+  descriptionContainer: {
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  descriptionText: {
+    fontSize: 14,
+    color: '#555',
+    lineHeight: 20,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  goingButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  goingButtonActive: {
+    // Active state styling if needed
+  },
+  goingButtonText: {
+    fontSize: 12,
+    color: "#AC8EC9",
+  },
+  goingButtonTextActive: {
+    color: 'black'
+  },
+  likeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  likeCount: {
+    fontSize: 12,
+    color: "#AC8EC9",
+  },
+});
+
+export default EventCard;
+

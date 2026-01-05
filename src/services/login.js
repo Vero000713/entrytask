@@ -1,10 +1,10 @@
-// event-list.js
-import ApiClient from './basic.js'; 
+// login.js
+import api from './basic.js'; 
 import { Storage } from '../utils/storage';
 
 // 登录函数
 export async function login(username, password) {
-    const api = new ApiClient(); // 不需要token
+    // 使用导出的 API 实例（登录时不需要 token）
     
     try {
       console.log(`🔄 尝试登录: ${username}`);

@@ -5,7 +5,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 // 导入页面组件
 import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
-import MePage from '../pages/MePage/MePage';
+import MePage from '../pages/MePage/index.tsx';
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
@@ -21,7 +21,7 @@ console.log('EventList 类型:', typeof EventList);
   return (
     <NavigationContainer>
       <Stack.Navigator 
-        initialRouteName="MePage"
+        initialRouteName="Login"
         screenOptions={{
           // 全局导航栏样式
           headerStyle: {

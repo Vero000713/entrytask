@@ -1,0 +1,87 @@
+import React from 'react';
+import { View, Text, StyleSheet, Image } from 'react-native';
+import { Tab } from '@rneui/themed';
+
+interface ProfileTabsProps {
+  index: number;
+  onChange: (index: number) => void;
+}
+
+const ProfileTabs: React.FC<ProfileTabsProps> = ({ index, onChange }) => {
+  return (
+    <Tab
+      value={index}
+      onChange={(e) => onChange(e)}
+      style={styles.tabContainer}
+    >
+      <Tab.Item
+        style={styles.tabItem}
+        title={
+          <View style={styles.tabTitleContainer}>
+            <Image
+              source={require('../../../../assets/icons/heart.png')}
+              style={{ width: 16, height: 16, marginRight: 6 }}
+            />
+            <Text style={styles.tabItemTitle}>Like</Text>
+          </View>
+        }
+      />
+      <Tab.Item
+        style={styles.tabItem}
+        title={
+          <View style={styles.tabTitleContainer}>
+            <Image
+              source={require('../../../../assets/icons/check.png')}
+              style={styles.tabIcon}
+            />
+            <Text style={styles.tabItemTitle}>Going</Text>
+          </View>
+        }
+      />
+      <Tab.Item
+        style={styles.tabItem}
+        title={
+          <View style={styles.tabTitleContainer}>
+            <Image
+              source={require('../../../../assets/icons/footprint.png')}
+              style={styles.tabIcon}
+            />
+            <Text style={styles.tabItemTitle}>Past</Text>
+          </View>
+        }
+      />
+    </Tab>
+  );
+};
+
+const styles = StyleSheet.create({
+  tabContainer: {
+    height: 50,
+    alignItems: 'center',
+    marginTop: 25,
+    borderTopWidth: 1,
+    borderTopColor: '#E8E8E8',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8E8E8',
+  },
+  tabItem: {
+    // Tab item styles
+  },
+  tabTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabIcon: {
+    width: 20,
+    height: 20,
+    marginRight: 6,
+  },
+  tabItemTitle: {
+    fontSize: 12,
+    color: '#8C8C8C',
+  },
+});
+
+export default ProfileTabs;
+

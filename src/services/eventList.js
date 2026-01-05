@@ -1,5 +1,5 @@
 // event-list.js
-import ApiClient from './basic.js';
+import api from './basic.js';
 
 /**
  * 获取事件列表
@@ -13,8 +13,7 @@ async function fetchEvents(options = {}) {
     after = null
   } = options;
 
-  // 创建API实例（token 会通过请求拦截器自动添加）
-  const api = new ApiClient();
+  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   
   // 构建查询参数
   const queryParams = {};
@@ -80,9 +79,7 @@ async function fetchEvents(options = {}) {
  * 获取频道列表
  */
 async function fetchChannels() {
-  
-  const api = new ApiClient();
-  
+  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   const result = await api.get('/channels');
   
   if (result.success) {
@@ -100,7 +97,7 @@ async function fetchChannels() {
  * POST /events/{id}/participants
  */
 async function joinEvent(eventId) {
-  const api = new ApiClient();
+  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.post(`/events/${eventId}/participants`);
 }
 
@@ -109,7 +106,7 @@ async function joinEvent(eventId) {
  * DELETE /events/{id}/participants
  */
 async function leaveEvent(eventId) {
-  const api = new ApiClient();
+  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.delete(`/events/${eventId}/participants`);
 }
 
@@ -118,7 +115,7 @@ async function leaveEvent(eventId) {
  * POST /events/{id}/likes
  */
 async function likeEvent(eventId) {
-  const api = new ApiClient();
+  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.post(`/events/${eventId}/likes`);
 }
 
@@ -127,7 +124,7 @@ async function likeEvent(eventId) {
  * DELETE /events/{id}/likes
  */
 async function unlikeEvent(eventId) {
-  const api = new ApiClient();
+  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.delete(`/events/${eventId}/likes`);
 }
 

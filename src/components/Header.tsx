@@ -1,20 +1,33 @@
 import * as React from "react";
-import { View, Image, StyleSheet, TouchableOpacity, Alert } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 
-export default () => {
+interface HeaderProps {
+  showHomeIcon?: boolean; // show home icon instead of search
+}
+
+const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
   const navigation = useNavigation();
   return (
     <View style={styles.header}>
       {/* 左边图标 */}
+      <TouchableOpacity
+        style={styles.rightContainer}
+        onPress={() => {
+          navigation.navigate('EventList' as never);
+        }}
+      >
       <View style={styles.leftContainer}>
         <Image
-          source={require('../../assets/icons/search.png')}
+          source={
+            showHomeIcon
+              ? require('../../assets/icons/home.png')
+              : require('../../assets/icons/search.png')
+          }
           style={[styles.icon, { tintColor: "black" }]}
         />
       </View>
-
+      </TouchableOpacity>
       {/* 中间图标 */}
       <View style={styles.centerContainer}>
         <Image
@@ -40,9 +53,6 @@ export default () => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
-    backgroundColor: "#8560A9",
-  },
   header: {
     backgroundColor: "#8560A9",
     height: 40,
@@ -53,11 +63,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   leftContainer: {
-
     alignItems: "flex-start",
   },
   centerContainer: {
-
     alignItems: "center",
   },
   rightContainer: {
@@ -72,4 +80,6 @@ const styles = StyleSheet.create({
     height: 24,
   },
 });
+
+export default Header;
 

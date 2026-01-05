@@ -127,7 +127,7 @@ class ApiClient {
       const searchParams = new URLSearchParams(params);
       url += `?${searchParams.toString()}`;
     }
-    
+    console.log("url", url);
     return this.request(url, { method: 'GET' });
   }
 
@@ -158,4 +158,4 @@ class ApiClient {
     });
   }
 }
-export default ApiClient;
+export default new ApiClient();
