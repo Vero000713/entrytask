@@ -32,10 +32,13 @@ const ProfileTabs: React.FC<ProfileTabsProps> = ({
         title={
           <View style={styles.tabTitleContainer}>
             <Image
-              source={require('../../../assets/icons/heart.png')}
+              source={
+                index === 0
+                  ? require('../../../assets/icons/active_like.png')
+                  : require('../../../assets/icons/heart.png')
+              }
               style={[
-                { width: 16, height: 16, marginRight: 6 },
-                { tintColor: index === 0 ? activeColor : inactiveColor }
+                { width: 16, height: 16, marginRight: 6 }
               ]}
             />
             <Text style={[
@@ -52,11 +55,12 @@ const ProfileTabs: React.FC<ProfileTabsProps> = ({
         title={
           <View style={styles.tabTitleContainer}>
             <Image
-              source={require('../../../assets/icons/check.png')}
-              style={[
-                styles.tabIcon,
-                { tintColor: index === 1 ? activeColor : inactiveColor }
-              ]}
+              source={
+                index === 1
+                  ? require('../../../assets/icons/fill_check.png')
+                  : require('../../../assets/icons/me_check.png')
+              }
+              style={styles.tabIcon}
             />
             <Text style={[
               styles.tabItemTitle,
@@ -72,11 +76,12 @@ const ProfileTabs: React.FC<ProfileTabsProps> = ({
         title={
           <View style={styles.tabTitleContainer}>
             <Image
-              source={require('../../../assets/icons/footprint.png')}
-              style={[
-                styles.tabIcon,
-                { tintColor: index === 2 ? activeColor : inactiveColor }
-              ]}
+              source={
+                index === 2
+                  ? require('../../../assets/icons/active_footprint.png')
+                  : require('../../../assets/icons/footprint.png')
+              }
+              style={styles.tabIcon}
             />
             <Text style={[
               styles.tabItemTitle,
