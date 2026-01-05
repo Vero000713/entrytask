@@ -58,7 +58,7 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
       {/* 时间行 */}
       <View style={styles.timeRow}>
         <Image
-          source={require('../../assets/icons/time.png')}
+          source={require('../assets/icons/time.png')}
           style={styles.smallIcon}
         />
         <Text style={styles.timeText}>{item.dateRange}</Text>
@@ -80,8 +80,8 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
           <Image
             source={
               item.isGoing
-                ? require('../../assets/icons/fill_check.png')
-                : require('../../assets/icons/check.png')
+                ? require('../assets/icons/fill_check.png')
+                : require('../assets/icons/check.png')
             }
             style={styles.smallIcon}
           />
@@ -100,8 +100,8 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
           <Image
             source={
               item.isLiked
-                ? require('../../assets/icons/fill_heart.png')
-                : require('../../assets/icons/heart.png')
+                ? require('../assets/icons/fill_heart.png')
+                : require('../assets/icons/heart.png')
             }
             style={styles.smallIcon}
           />

@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { Button } from '@rneui/themed';
 // 导入背景图片（根据你的实际路径调整）
-const backgroundImage = require('../../../assets/images/login_bg.png');
-const filterImage = require('../../../assets/images/filter_bg.png');
-const loginLogo = require('../../../assets/images/login_logo.png');
+const backgroundImage = require('../../assets/images/login_bg.png');
+const filterImage = require('../../assets/images/filter_bg.png');
+const loginLogo = require('../../assets/images/login_logo.png');
 import { Input } from '@rneui/themed';
 import { login } from '../../services/login';
 import { useNavigation } from '@react-navigation/native';
@@ -147,7 +147,7 @@ const LoginPage = () => {
               inputContainerStyle={styles.inputContainer}
               placeholderTextColor="#AC8EC9"
               leftIcon={  <Image
-                source={require('../../../assets/icons/personIcon.png')} // 根据你的图片路径调整
+                source={require('../../assets/icons/personIcon.png')} // 根据你的图片路径调整
                 style={styles.smallIcon}
               />}
               containerStyle={styles.inputItem}
@@ -166,7 +166,7 @@ const LoginPage = () => {
               inputContainerStyle={styles.inputContainer}
               placeholderTextColor="#AC8EC9"
               leftIcon={  <Image
-                source={require('../../../assets/icons/key.png')} // 根据你的图片路径调整
+                source={require('../../assets/icons/key.png')} // 根据你的图片路径调整
                 style={styles.smallIcon}
               />}
               containerStyle={styles.inputItem}

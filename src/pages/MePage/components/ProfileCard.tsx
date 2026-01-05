@@ -15,13 +15,13 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
   return (
     <View style={styles.profileContainer}>
       <Image 
-        source={avatarUrl ? { uri: avatarUrl } : require('../../../../assets/icons/default.png')} 
+        source={avatarUrl ? { uri: avatarUrl } : require('../../../assets/icons/default.png')} 
         style={styles.profileImage} 
       />
       <Text style={styles.profileUsername}>{username}</Text>
       <View style={styles.profileEmailContainer}>
         <Image
-          source={require('../../../../assets/icons/email.png')}
+          source={require('../../../assets/icons/email.png')}
           style={styles.smallIcon}
         />
         <Text style={styles.profileEmail}>

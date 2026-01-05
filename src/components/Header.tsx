@@ -21,8 +21,8 @@ const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
         <Image
           source={
             showHomeIcon
-              ? require('../../assets/icons/home.png')
-              : require('../../assets/icons/search.png')
+              ? require('../assets/icons/home.png')
+              : require('../assets/icons/search.png')
           }
           style={[styles.icon, { tintColor: "black" }]}
         />
@@ -31,7 +31,7 @@ const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
       {/* 中间图标 */}
       <View style={styles.centerContainer}>
         <Image
-          source={require('../../assets/icons/logo.png')}
+          source={require('../assets/icons/logo.png')}
           style={[styles.icon, { tintColor: "#D5EF7F" }]}
         />
       </View>
@@ -44,7 +44,7 @@ const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
         }}
       >
         <Image
-          source={require('../../assets/icons/default.png')}
+          source={require('../assets/icons/default.png')}
           style={[styles.icon, { tintColor: "white" }]}
         />
       </TouchableOpacity>

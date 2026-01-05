@@ -99,7 +99,13 @@ const MePage = () => {
                 email={userInfo?.email}
                 avatarUrl={userInfo?.avatar}
             />
-            <ProfileTabs index={index} onChange={setIndex} />
+            <ProfileTabs 
+                index={index} 
+                onChange={setIndex}
+                likesCount={likedEvents.length}
+                goingCount={goingEvents.length}
+                pastCount={pastEvents.length}
+            />
             <TabView value={index} onChange={setIndex} animationType="spring">
                 <TabView.Item style={styles.tabViewItem}>
                     <EventList 

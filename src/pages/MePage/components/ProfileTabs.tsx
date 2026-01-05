@@ -5,24 +5,45 @@ import { Tab } from '@rneui/themed';
 interface ProfileTabsProps {
   index: number;
   onChange: (index: number) => void;
+  likesCount?: number;
+  goingCount?: number;
+  pastCount?: number;
 }
 
-const ProfileTabs: React.FC<ProfileTabsProps> = ({ index, onChange }) => {
+const ProfileTabs: React.FC<ProfileTabsProps> = ({ 
+  index, 
+  onChange, 
+  likesCount = 0, 
+  goingCount = 0, 
+  pastCount = 0 
+}) => {
+  const activeColor = '#AECB4F';
+  const inactiveColor = '#8C8C8C';
+
   return (
     <Tab
       value={index}
       onChange={(e) => onChange(e)}
       style={styles.tabContainer}
+      indicatorStyle={{ backgroundColor: activeColor }}
     >
       <Tab.Item
         style={styles.tabItem}
         title={
           <View style={styles.tabTitleContainer}>
             <Image
-              source={require('../../../../assets/icons/heart.png')}
-              style={{ width: 16, height: 16, marginRight: 6 }}
+              source={require('../../../assets/icons/heart.png')}
+              style={[
+                { width: 16, height: 16, marginRight: 6 },
+                { tintColor: index === 0 ? activeColor : inactiveColor }
+              ]}
             />
-            <Text style={styles.tabItemTitle}>Like</Text>
+            <Text style={[
+              styles.tabItemTitle,
+              { color: index === 0 ? activeColor : inactiveColor }
+            ]}>
+              {likesCount} Likes
+            </Text>
           </View>
         }
       />
@@ -31,10 +52,18 @@ const ProfileTabs: React.FC<ProfileTabsProps> = ({ index, onChange }) => {
         title={
           <View style={styles.tabTitleContainer}>
             <Image
-              source={require('../../../../assets/icons/check.png')}
-              style={styles.tabIcon}
+              source={require('../../../assets/icons/check.png')}
+              style={[
+                styles.tabIcon,
+                { tintColor: index === 1 ? activeColor : inactiveColor }
+              ]}
             />
-            <Text style={styles.tabItemTitle}>Going</Text>
+            <Text style={[
+              styles.tabItemTitle,
+              { color: index === 1 ? activeColor : inactiveColor }
+            ]}>
+              {goingCount} Going
+            </Text>
           </View>
         }
       />
@@ -43,10 +72,18 @@ const ProfileTabs: React.FC<ProfileTabsProps> = ({ index, onChange }) => {
         title={
           <View style={styles.tabTitleContainer}>
             <Image
-              source={require('../../../../assets/icons/footprint.png')}
-              style={styles.tabIcon}
+              source={require('../../../assets/icons/footprint.png')}
+              style={[
+                styles.tabIcon,
+                { tintColor: index === 2 ? activeColor : inactiveColor }
+              ]}
             />
-            <Text style={styles.tabItemTitle}>Past</Text>
+            <Text style={[
+              styles.tabItemTitle,
+              { color: index === 2 ? activeColor : inactiveColor }
+            ]}>
+              {pastCount} Past
+            </Text>
           </View>
         }
       />
@@ -79,7 +116,6 @@ const styles = StyleSheet.create({
   },
   tabItemTitle: {
     fontSize: 12,
-    color: '#8C8C8C',
   },
 });
 
