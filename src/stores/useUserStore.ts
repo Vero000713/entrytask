@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-
+import { secureUrl } from '../utils/formats';
 // 用户信息接口
 export interface User {
   id: string;
@@ -25,7 +25,7 @@ export const useUserStore = create<UserState>((set, get) => ({
 
   // 设置用户信息
   setUser: (user: User) => {
-    set({ user });
+    set({ user: { ...user, avatar: secureUrl(user.avatar) } });
   },
 
   // 清除用户信息

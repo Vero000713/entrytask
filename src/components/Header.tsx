@@ -2,7 +2,6 @@ import * as React from "react";
 import { View, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 import { useUserStore } from '../stores/useUserStore';
-import { secureUrl } from '../utils/formats';
 interface HeaderProps {
   showHomeIcon?: boolean; // show home icon instead of search
 }
@@ -46,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
         }}
       >
         <Image
-          source={user?.avatar ? { uri: secureUrl(user.avatar) } : require('../assets/icons/default.png')}
+          source={user?.avatar ? { uri: (user.avatar) } : require('../assets/icons/default.png')}
           style={[styles.icon,styles.avatar]}
         />
       </TouchableOpacity>

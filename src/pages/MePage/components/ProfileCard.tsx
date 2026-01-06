@@ -1,31 +1,25 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
+import { useUserStore } from '../../../stores/useUserStore';
 
-interface ProfileCardProps {
-  username?: string;
-  email?: string;
-  avatarUrl?: string;
-}
 
-const ProfileCard: React.FC<ProfileCardProps> = ({ 
-  username = 'Username', 
-  email = 'myusername@gmail.com',
-  avatarUrl 
-}) => {
+const ProfileCard: React.FC<any> = () => {
+  const user = useUserStore((state: any) => state.user);
+
   return (
     <View style={styles.profileContainer}>
       <Image 
-        source={avatarUrl ? { uri: avatarUrl } : require('../../../assets/icons/default.png')} 
+        source={user?.avatar ? { uri: user.avatar } : require('../../../assets/icons/default.png')} 
         style={styles.profileImage} 
       />
-      <Text style={styles.profileUsername}>{username}</Text>
+      <Text style={styles.profileUsername}>{user.username}</Text>
       <View style={styles.profileEmailContainer}>
         <Image
           source={require('../../../assets/icons/email.png')}
           style={styles.smallIcon}
         />
         <Text style={styles.profileEmail}>
-          {email}
+          {user.email}
         </Text>
       </View>
     </View>
@@ -42,6 +36,7 @@ const styles = StyleSheet.create({
     marginTop: 35,
     width: 100,
     height: 100,
+    borderRadius: 50,
     alignSelf: 'center',
   },
   profileUsername: {
