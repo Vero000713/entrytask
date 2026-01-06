@@ -15,7 +15,7 @@ const EventListPage = () => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: 'white',
   },
 });
 

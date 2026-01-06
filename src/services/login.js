@@ -19,8 +19,9 @@ export async function login(username, password) {
         // 提取token（根据实际返回字段调整）
         const token = result.data.data.token;
         
+        
         if (token) {
-          console.log(`🎫 Token: ${token.substring(0, 30)}...`);
+          console.log(`🎫 Token: ${token.substring}...`);
           
           // 保存用户名和token到storage
           const userInfo = result.data.user || { username };

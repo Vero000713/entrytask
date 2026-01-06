@@ -6,6 +6,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
 import MePage from '../pages/MePage/index.tsx';
+import EventDetail from '../pages/EventDetail/index.tsx';
 const Stack = createStackNavigator();
 
 const AppNavigator = () => {
@@ -50,6 +51,14 @@ console.log('EventList 类型:', typeof EventList);
           options={{
             title: '事件列表',
             // 如果要隐藏导航栏，取消注释下面这行
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen 
+          name="EventDetail" 
+          component={EventDetail}
+          options={{
+            title: '事件详情',
             headerShown: false,
           }}
         />

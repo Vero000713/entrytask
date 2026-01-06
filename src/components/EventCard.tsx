@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
-
+import { useNavigation } from '@react-navigation/native';
 //react native 只支持https图片，所以需要将http转为https
 const secureUrl = (url: string | undefined): string => {
   if (!url) return '';
@@ -38,7 +38,12 @@ interface EventCardProps {
 }
 
 const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }) => {
+  const navigation = useNavigation<any>();
+  const onEventCardPress = (item: any) => {
+    navigation.navigate('EventDetail', { eventId: item.id });
+  };
   return (
+    <TouchableOpacity onPress={() => onEventCardPress(item)}>
     <View style={styles.cardItem}>
       {/* 用户信息行 */}
       <View style={styles.userRow}>
@@ -52,16 +57,28 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
         <Text style={styles.channelName}>{item.channel}</Text>
       </View>
 
-      {/* 活动标题 */}
-      <Text style={styles.activityTitle}>{item.title}</Text>
+      {/* 活动标题和时间行 */}
+      <View style={styles.titleTimeContainer}>
+        <View style={styles.titleTimeContent}>
+          {/* 活动标题 */}
+          <Text style={styles.activityTitle}>{item.title}</Text>
 
-      {/* 时间行 */}
-      <View style={styles.timeRow}>
-        <Image
-          source={require('../assets/icons/time.png')}
-          style={styles.smallIcon}
-        />
-        <Text style={styles.timeText}>{item.dateRange}</Text>
+          {/* 时间行 */}
+          <View style={styles.timeRow}>
+            <Image
+              source={require('../assets/icons/time.png')}
+              style={styles.smallIcon}
+            />
+            <Text style={styles.timeText}>{item.dateRange}</Text>
+          </View>
+        </View>
+        {/* 第一张图片（如果存在） */}
+        {item.images && item.images.length > 0 && (
+          <Image
+            source={{ uri: secureUrl(item.images[0]) }}
+            style={styles.firstImage}
+          />
+        )}
       </View>
 
       {/* 描述 */}
@@ -109,6 +126,7 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
         </TouchableOpacity>
       </View>
     </View>
+    </TouchableOpacity>
   );
 };
 
@@ -149,6 +167,15 @@ const styles = StyleSheet.create({
     borderColor: "#D3C1E5",
     borderWidth: 1,
   },
+  titleTimeContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  titleTimeContent: {
+    flex: 1,
+    marginRight: 12,
+  },
   activityTitle: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -159,7 +186,11 @@ const styles = StyleSheet.create({
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+  },
+  firstImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 8,
   },
   smallIcon: {
     width: 12,
