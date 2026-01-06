@@ -42,9 +42,7 @@ const WhereSection: React.FC<WhereSectionProps> = ({ location, location_detail }
 
 const styles = StyleSheet.create({
   section: {
-    marginBottom: 30,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8E8E8',
+
     paddingBottom: 10,
   },
   sectionHeader: {
