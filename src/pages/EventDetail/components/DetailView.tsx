@@ -130,6 +130,12 @@ const DetailView: React.FC<DetailViewProps> = ({ event }) => {
               <Text style={styles.locationDetail}>{event.location_detail}</Text>
             )}
           </View>
+          <View style={styles.whereMap}>
+            <Image 
+              source={require('../../../assets/images/map.png')} 
+              style={styles.mapImage}
+            />
+          </View>
         </View>
       )}
     </View>
@@ -281,6 +287,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     lineHeight: 20,
+  },
+  whereMap: {
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  mapImage: {
+    width: '95%',
+    height:100
   },
 });
 
