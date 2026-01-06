@@ -84,28 +84,27 @@ const LoginPage = () => {
     }
     
     login(username, password).then(data => {
-      console.log('登录返回数据:', data); // 调试用
+      console.log('Login response:', data); // 调试用
       
       if (data.success && data.token) {
         // 登录成功后跳转到 EventList
         navigation.navigate('EventList' as never);
       } else {
-        // 登录失败的情况
-        const errorMsg = data.error || '未知错误';
+        // 登录失败的情况 - 统一显示用户名或密码错误
         Alert.alert(
-          '登录失败',
-          `错误: ${errorMsg}`,
+          'Login Failed',
+          'Invalid username or password',
           [
-            { text: '重试', onPress: () => {} },
-            { text: '取消', style: 'cancel' }
+            { text: 'Retry', onPress: () => {} },
+            { text: 'Cancel', style: 'cancel' }
           ]
         );
       }
     }).catch(error => {
       Alert.alert(
-        '网络错误',
-        error.message || '请求失败，请检查网络连接',
-        [{ text: '确定' }]
+        'Network Error',
+        error.message || 'Request failed, please check your network connection',
+        [{ text: 'OK' }]
       );
     });
   };

@@ -38,7 +38,7 @@ export async function login(username: string, password: string): Promise<LoginRe
       if (token) {
         console.log(`🎫 Token: ${token.substring}...`);
         
-        // 保存 token 到 storage
+        // 1. 保存 token 到 storage
         const saveSuccess = await Storage.setToken(token);
         
         if (saveSuccess) {
@@ -47,7 +47,7 @@ export async function login(username: string, password: string): Promise<LoginRe
           console.log('⚠️  Token 保存失败');
         }
         
-        // 设置 token 到 api 实例
+        // 2. 设置 token 到 api 实例
         api.setToken(token);
         console.log('✅ Token 已设置到 api 实例');
         
@@ -63,7 +63,7 @@ export async function login(username: string, password: string): Promise<LoginRe
             avatar: userData.avatar,
           };
           
-          // 存储到 zustand store
+          // 3. 存储到 zustand store
           useUserStore.getState().setUser(user);
           console.log('✅ 用户信息已保存到 store');
         }
