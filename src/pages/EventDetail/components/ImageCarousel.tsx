@@ -38,7 +38,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({ images }) => {
       {images.map((imageUrl, index) => (
         <Image
           key={index}
-          source={{ uri: secureUrl(imageUrl) }}
+          source={{ uri: secureUrl(imageUrl)}}
           style={styles.image}
           resizeMode="cover"
         />

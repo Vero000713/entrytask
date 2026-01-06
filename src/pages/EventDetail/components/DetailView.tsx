@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import ImageCarousel from './ImageCarousel';
 import { secureUrl } from '../../../utils/formats';
@@ -43,7 +44,7 @@ const DetailView: React.FC<DetailViewProps> = ({ event }) => {
 
   const description = event.description || '';
   const shouldShowViewAll = description.length > MAX_DESCRIPTION_LENGTH;
-  const displayDescription = isExpanded || !shouldShowViewAll
+  const displayDescription = isExpanded
     ? description
     : description.substring(0, MAX_DESCRIPTION_LENGTH);
 
@@ -55,17 +56,25 @@ const DetailView: React.FC<DetailViewProps> = ({ event }) => {
         <ImageCarousel images={processedImages} />
       {/* Description Section */}
       <View style={styles.descriptionSection}>
-        <Text style={styles.descriptionText}>{displayDescription}</Text>
-        {shouldShowViewAll && (
-          <TouchableOpacity
-            onPress={() => setIsExpanded(!isExpanded)}
-            style={styles.viewAllButton}
-          >
-            <Text style={styles.viewAllText}>
-              {isExpanded ? 'VIEW LESS' : 'VIEW ALL'}
-            </Text>
-          </TouchableOpacity>
-        )}
+        <View style={styles.descriptionContainer}>
+          <Text style={styles.descriptionText}>{displayDescription}</Text>
+          {shouldShowViewAll && !isExpanded && (
+            <>
+              <View style={styles.fadeOverlay}>
+                <View style={styles.fadeLayer1} />
+                <View style={styles.fadeLayer2} />
+                <View style={styles.fadeLayer3} />
+                <View style={styles.fadeLayer4} />
+              </View>
+              <TouchableOpacity
+                onPress={() => setIsExpanded(true)}
+                style={styles.viewAllButton}
+              >
+                <Text style={styles.viewAllText}>VIEW ALL</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
       </View>
 
       {/* When Section */}
@@ -79,7 +88,10 @@ const DetailView: React.FC<DetailViewProps> = ({ event }) => {
             <View style={styles.timesContainer}>
               {event.begin_time && (
                 <View style={styles.timeItem}>
-                  <Text style={styles.dateArrow}>→</Text>
+                  <Image 
+                    source={require('../../../assets/icons/rightArrow.png')} 
+                    style={styles.dateArrow}
+                  />
                   <View style={styles.timeItemContent}>
                     <Text style={styles.dateText}>{formatDate(event.begin_time)}</Text>
                     <Text style={styles.timeText}>{formatTime(event.begin_time)}</Text>
@@ -88,7 +100,10 @@ const DetailView: React.FC<DetailViewProps> = ({ event }) => {
               )}
               {event.end_time && event.end_time !== event.begin_time && (
                 <View style={styles.timeItem}>
-                  <Text style={styles.dateArrow}>←</Text>
+                  <Image 
+                    source={require('../../../assets/icons/leftArrow.png')} 
+                    style={styles.dateArrow}
+                  />
                   <View style={styles.timeItemContent}>
                     <Text style={styles.dateText}>{formatDate(event.end_time)}</Text>
                     <Text style={styles.timeText}>{formatTime(event.end_time)}</Text>
@@ -134,19 +149,62 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E8E8E8',
     paddingBottom: 10,
   },
+  descriptionContainer: {
+    position: 'relative',
+  },
   descriptionText: {
     fontSize: 14,
     lineHeight: 22,
     color: '#333',
-    marginBottom: 12,
+  },
+  fadeOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 44, // 大约两行的高度
+    overflow: 'hidden',
+  },
+  fadeLayer1: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 11,
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+  },
+  fadeLayer2: {
+    position: 'absolute',
+    bottom: 11,
+    left: 0,
+    right: 0,
+    height: 11,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+  },
+  fadeLayer3: {
+    position: 'absolute',
+    bottom: 22,
+    left: 0,
+    right: 0,
+    height: 11,
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+  },
+  fadeLayer4: {
+    position: 'absolute',
+    bottom: 33,
+    left: 0,
+    right: 0,
+    height: 11,
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
   viewAllButton: {
-    alignSelf: 'flex-end',
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
     paddingVertical: 8,
     paddingHorizontal: 16,
-    backgroundColor: '#AECB4F',
+    backgroundColor: '#D5EF7F',
     borderRadius: 20,
-    marginTop: 8,
   },
   viewAllText: {
     fontSize: 12,
@@ -190,8 +248,9 @@ const styles = StyleSheet.create({
     minWidth: 150,
   },
   dateArrow: {
-    fontSize: 16,
-    color: '#AECB4F',
+    width: 16,
+    height: 16,
+    tintColor: '#AECB4F',
     marginRight: 12,
     marginTop: 2,
   },
