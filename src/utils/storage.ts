@@ -4,25 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // 存储键名常量
 export const STORAGE_KEYS = {
   USER_TOKEN: 'user_token',
-  USER_INFO: 'user_info',
-  APP_SETTINGS: 'app_settings',
   // 添加更多键名...
 } as const;
-
-// 用户信息类型
-export interface UserInfo {
-  username: string;
-  avatar?: string;
-  // 其他用户字段...
-}
-
-// 应用设置类型
-export interface AppSettings {
-  theme: 'light' | 'dark';
-  language: string;
-  notifications: boolean;
-  // 其他设置字段...
-}
 
 // 存储工具类
 export class Storage {
@@ -143,97 +126,15 @@ export class Storage {
     return this.remove(STORAGE_KEYS.USER_TOKEN);
   }
 
-  /**
-   * 存储用户信息
-   * @param user 用户信息对象
-   * @returns 是否存储成功
-   */
-  static async setUser(user: UserInfo): Promise<boolean> {
-    return this.set(STORAGE_KEYS.USER_INFO, user);
-  }
-
-  /**
-   * 获取用户信息
-   * @returns 用户信息对象，不存在时返回 null
-   */
-  static async getUser(): Promise<UserInfo | null> {
-    return this.get<UserInfo>(STORAGE_KEYS.USER_INFO);
-  }
-
-  /**
-   * 删除用户信息
-   * @returns 是否删除成功
-   */
-  static async removeUser(): Promise<boolean> {
-    return this.remove(STORAGE_KEYS.USER_INFO);
-  }
-
-  /**
-   * 存储应用设置
-   * @param settings 应用设置对象
-   * @returns 是否存储成功
-   */
-  static async setSettings(settings: AppSettings): Promise<boolean> {
-    return this.set(STORAGE_KEYS.APP_SETTINGS, settings);
-  }
-
-  /**
-   * 获取应用设置
-   * @returns 应用设置对象，不存在时返回 null
-   */
-  static async getSettings(): Promise<AppSettings | null> {
-    return this.get<AppSettings>(STORAGE_KEYS.APP_SETTINGS);
-  }
-
-  /**
-   * 删除应用设置
-   * @returns 是否删除成功
-   */
-  static async removeSettings(): Promise<boolean> {
-    return this.remove(STORAGE_KEYS.APP_SETTINGS);
-  }
 
   // ==================== 组合方法 ====================
 
   /**
-   * 同时存储用户 token 和用户信息
-   * @param token 用户 token
-   * @param user 用户信息
-   * @returns 是否都存储成功
-   */
-  static async setAuthData(token: string, user: UserInfo): Promise<boolean> {
-    const [tokenSuccess, userSuccess] = await Promise.all([
-      this.setToken(token),
-      this.setUser(user),
-    ]);
-    return tokenSuccess && userSuccess;
-  }
-
-  /**
-   * 获取所有认证数据
-   * @returns 包含 token 和 user 的对象
-   */
-  static async getAuthData(): Promise<{
-    token: string | null;
-    user: UserInfo | null;
-  }> {
-    const [token, user] = await Promise.all([
-      this.getToken(),
-      this.getUser(),
-    ]);
-    return { token, user };
-  }
-
-  /**
    * 清空所有认证数据（退出登录）
-   * @returns 是否都删除成功
+   * @returns 是否删除成功
    */
   static async clearAuthData(): Promise<boolean> {
-    const [tokenSuccess, userSuccess] = await Promise.all([
-      this.removeToken(),
-      this.removeUser(),
-    ]);
-    return tokenSuccess && userSuccess;
+    return this.removeToken();
   }
 
   /**
@@ -245,29 +146,6 @@ export class Storage {
     return token !== null && token.length > 0;
   }
 
-  /**
-   * 合并设置（部分更新）
-   * @param newSettings 要更新的设置
-   * @returns 更新后的完整设置
-   */
-  static async mergeSettings(newSettings: Partial<AppSettings>): Promise<AppSettings | null> {
-    try {
-      const currentSettings = await this.getSettings();
-      const mergedSettings: AppSettings = {
-        theme: 'light',
-        language: 'en',
-        notifications: true,
-        ...currentSettings,
-        ...newSettings,
-      };
-      
-      const success = await this.setSettings(mergedSettings);
-      return success ? mergedSettings : null;
-    } catch (error) {
-      console.error('Storage.mergeSettings error:', error);
-      return null;
-    }
-  }
 }
 
 // 默认导出实例（如果需要单例模式）
@@ -284,19 +162,10 @@ export const storage = {
   setToken: Storage.setToken,
   getToken: Storage.getToken,
   removeToken: Storage.removeToken,
-  setUser: Storage.setUser,
-  getUser: Storage.getUser,
-  removeUser: Storage.removeUser,
-  setSettings: Storage.setSettings,
-  getSettings: Storage.getSettings,
-  removeSettings: Storage.removeSettings,
   
   // 组合方法
-  setAuthData: Storage.setAuthData,
-  getAuthData: Storage.getAuthData,
   clearAuthData: Storage.clearAuthData,
   isLoggedIn: Storage.isLoggedIn,
-  mergeSettings: Storage.mergeSettings,
 };
 
 // 或者导出命名空间

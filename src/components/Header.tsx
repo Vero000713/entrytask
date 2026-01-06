@@ -1,13 +1,15 @@
 import * as React from "react";
 import { View, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { useNavigation } from '@react-navigation/native';
-
+import { useUserStore } from '../stores/useUserStore';
+import { secureUrl } from '../utils/formats';
 interface HeaderProps {
   showHomeIcon?: boolean; // show home icon instead of search
 }
 
 const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
   const navigation = useNavigation();
+  const user = useUserStore(state => state.user);
   return (
     <View style={styles.header}>
       {/* 左边图标 */}
@@ -38,14 +40,14 @@ const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
 
       {/* 右边图标 */}
       <TouchableOpacity
-        style={styles.rightContainer}
+        style={[styles.rightContainer,]}
         onPress={() => {
           navigation.navigate('MePage' as never);
         }}
       >
         <Image
-          source={require('../assets/icons/default.png')}
-          style={[styles.icon, { tintColor: "white" }]}
+          source={user?.avatar ? { uri: secureUrl(user.avatar) } : require('../assets/icons/default.png')}
+          style={[styles.icon,styles.avatar]}
         />
       </TouchableOpacity>
     </View>
@@ -78,6 +80,10 @@ const styles = StyleSheet.create({
   icon: {
     width: 24,
     height: 24,
+
+  },
+  avatar: {
+    borderRadius: 12,
   },
 });
 

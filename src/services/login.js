@@ -1,6 +1,7 @@
 // login.js
 import api from './basic.js'; 
 import { Storage } from '../utils/storage';
+import { useUserStore } from '../stores/useUserStore';
 
 // 登录函数
 export async function login(username, password) {
@@ -23,20 +24,36 @@ export async function login(username, password) {
         if (token) {
           console.log(`🎫 Token: ${token.substring}...`);
           
-          // 保存用户名和token到storage
-          const userInfo = result.data.user || { username };
-          const saveSuccess = await Storage.setAuthData(token, userInfo);
+          // 只保存 token 到 storage
+          const saveSuccess = await Storage.setToken(token);
           
           if (saveSuccess) {
-            console.log('✅ 登录信息已保存到storage');
+            console.log('✅ Token 已保存到storage');
           } else {
-            console.log('⚠️  登录信息保存失败');
+            console.log('⚠️  Token 保存失败');
+          }
+          
+          // 获取返回的用户信息
+          const userData = result.data.data.user;
+          
+          if (userData) {
+            // 将用户信息转换为 store 需要的格式（id 从 number 转为 string）
+            const user = {
+              id: String(userData.id),
+              username: userData.username,
+              email: userData.email,
+              avatar: userData.avatar,
+            };
+            
+            // 存储到 zustand store
+            useUserStore.getState().setUser(user);
+            console.log('✅ 用户信息已保存到 store');
           }
           
           return {
             success: true,
             token,
-            userInfo
+            userInfo: userData || { username }
           };
         } else {
           console.log('⚠️  登录成功但没有返回token');
