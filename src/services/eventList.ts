@@ -1,10 +1,26 @@
-// event-list.js
-import api from './basic.js';
+// eventList.ts
+import api from './basic';
+
+interface FetchEventsOptions {
+  channels?: string | string[];
+  offset?: number;
+  limit?: number;
+  before?: string | null;
+  after?: string | null;
+}
+
+interface FetchEventsResponse {
+  success: boolean;
+  data?: any;
+  status?: number;
+  message?: string;
+  error?: string;
+}
 
 /**
  * 获取事件列表
  */
-async function fetchEvents(options = {}) {
+export async function fetchEvents(options: FetchEventsOptions = {}): Promise<FetchEventsResponse> {
   const {
     channels = '',
     offset = 0,
@@ -16,7 +32,7 @@ async function fetchEvents(options = {}) {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   
   // 构建查询参数
-  const queryParams = {};
+  const queryParams: Record<string, any> = {};
   
   if (channels) {
     // 处理channels参数，支持字符串和数组
@@ -51,7 +67,7 @@ async function fetchEvents(options = {}) {
    
       return {
         success: true,
-        data: result.data.data,
+        data: (result.data as any)?.data,
         status: result.status,
         message: '获取成功'
       };
@@ -64,7 +80,7 @@ async function fetchEvents(options = {}) {
         message: '获取失败'
       };
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ 获取事件列表异常:', error);
     return {
       success: false,
@@ -78,7 +94,7 @@ async function fetchEvents(options = {}) {
 /**
  * 获取频道列表
  */
-async function fetchChannels() {
+export async function fetchChannels(): Promise<any> {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   const result = await api.get('/channels');
   
@@ -96,7 +112,7 @@ async function fetchChannels() {
  * 参与事件
  * POST /events/{id}/participants
  */
-async function joinEvent(eventId) {
+export async function joinEvent(eventId: string | number) {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.post(`/events/${eventId}/participants`);
 }
@@ -105,7 +121,7 @@ async function joinEvent(eventId) {
  * 离开事件
  * DELETE /events/{id}/participants
  */
-async function leaveEvent(eventId) {
+export async function leaveEvent(eventId: string | number) {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.delete(`/events/${eventId}/participants`);
 }
@@ -114,7 +130,7 @@ async function leaveEvent(eventId) {
  * 点赞事件
  * POST /events/{id}/likes
  */
-async function likeEvent(eventId) {
+export async function likeEvent(eventId: string | number) {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.post(`/events/${eventId}/likes`);
 }
@@ -123,12 +139,10 @@ async function likeEvent(eventId) {
  * 取消点赞事件
  * DELETE /events/{id}/likes
  */
-async function unlikeEvent(eventId) {
+export async function unlikeEvent(eventId: string | number) {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   return api.delete(`/events/${eventId}/likes`);
 }
 
-
-
-
 export { fetchEvents, fetchChannels, joinEvent, leaveEvent, likeEvent, unlikeEvent };
+

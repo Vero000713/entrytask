@@ -1,5 +1,5 @@
 // eventDetail.ts
-import api from './basic.js';
+import api from './basic';
 
 /**
  * 获取单个事件详情

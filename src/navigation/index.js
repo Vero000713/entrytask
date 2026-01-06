@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-
+import { CardStyleInterpolators } from '@react-navigation/stack';
 // 导入页面组件
 import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
@@ -53,6 +53,7 @@ console.log('EventList 类型:', typeof EventList);
             // 如果要隐藏导航栏，取消注释下面这行
             headerShown: false,
           }}
+          
         />
         <Stack.Screen 
           name="EventDetail" 

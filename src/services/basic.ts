@@ -1,20 +1,35 @@
-
 const BASE_URL = 'https://jenkins-app.npt.seabank.io/bank/entrytask/api/v1';
 
+interface ApiResponse<T = any> {
+  success: boolean;
+  status?: number;
+  error?: string;
+  data?: T;
+}
+
+interface RequestOptions {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: any;
+}
+
 class ApiClient {
-  constructor(token = '') {
+  private token: string;
+  private baseUrl: string;
+
+  constructor(token: string = '') {
     this.token = token;
     this.baseUrl = BASE_URL;
   }
 
   // 设置 token
-  setToken(token) {
+  setToken(token: string): this {
     this.token = token;
     return this; // 支持链式调用
   }
 
   // 通用请求方法
-  async request(endpoint, options = {}) {
+  async request(endpoint: string, options: RequestOptions = {}): Promise<ApiResponse> {
     const url = `${this.baseUrl}${endpoint}`;
     
     // 请求拦截器：自动从 storage 获取 token
@@ -25,7 +40,7 @@ class ApiClient {
       requestToken = await Storage.getToken();
     }
     
-    const defaultOptions = {
+    const defaultOptions: RequestOptions = {
       method: 'GET',
       headers: {
         'Accept': 'application/json',
@@ -36,22 +51,22 @@ class ApiClient {
 
     // 添加 token
     if (requestToken) {
-      defaultOptions.headers['X-BLACKCAT-TOKEN'] = requestToken;
+      defaultOptions.headers!['X-BLACKCAT-TOKEN'] = requestToken;
     }
 
-    const fetchOptions = {
+    const fetchOptions: RequestInit = {
       ...defaultOptions,
       ...options,
       headers: {
         ...defaultOptions.headers,
         ...options.headers
       }
-    };
+    } as RequestInit;
 
     // 对于 DELETE 请求，移除 Content-Type 和 body
     const isDelete = fetchOptions.method === 'DELETE';
     if (isDelete) {
-      delete fetchOptions.headers['Content-Type'];
+      delete (fetchOptions.headers as Record<string, string>)['Content-Type'];
       delete fetchOptions.body;
     } else {
       // 处理 body（非 DELETE 请求）
@@ -65,7 +80,7 @@ class ApiClient {
       const response = await fetch(url, fetchOptions);
       
       // 处理响应：DELETE 请求可能返回空响应体或 204 No Content
-      let data = {};
+      let data: any = {};
       const contentType = response.headers.get('content-type');
       const contentLength = response.headers.get('content-length');
       
@@ -108,7 +123,7 @@ class ApiClient {
         data: data || {}
       };
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ 请求异常:', error.message);
       return {
         success: false,
@@ -119,7 +134,7 @@ class ApiClient {
   }
 
   // GET 请求
-  async get(endpoint, params = {}) {
+  async get(endpoint: string, params: Record<string, any> = {}): Promise<ApiResponse> {
     let url = endpoint;
     
     // 处理查询参数
@@ -132,7 +147,7 @@ class ApiClient {
   }
 
   // POST 请求
-  async post(endpoint, body = {}) {
+  async post(endpoint: string, body: any = {}): Promise<ApiResponse> {
     return this.request(endpoint, {
       method: 'POST',
       body
@@ -140,7 +155,7 @@ class ApiClient {
   }
 
   // PUT 请求
-  async put(endpoint, body = {}) {
+  async put(endpoint: string, body: any = {}): Promise<ApiResponse> {
     return this.request(endpoint, {
       method: 'PUT',
       body
@@ -148,7 +163,7 @@ class ApiClient {
   }
 
   // DELETE 请求
-  async delete(endpoint) {
+  async delete(endpoint: string): Promise<ApiResponse> {
     return this.request(endpoint, { 
       method: 'DELETE',
       headers: {
@@ -158,4 +173,6 @@ class ApiClient {
     });
   }
 }
+
 export default new ApiClient();
+

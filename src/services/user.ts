@@ -1,11 +1,16 @@
-// user.js
-import api from './basic.js';
+// user.ts
+import api from './basic';
+
+interface GetUserInfoResponse {
+  success: boolean;
+  data?: any;
+  error?: string;
+}
 
 /**
  * 获取用户信息
- * @returns {Promise<{success: boolean, data?: any, error?: string}>}
  */
-export async function getUserInfo() {
+export async function getUserInfo(): Promise<GetUserInfoResponse> {
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   
   try {
@@ -26,7 +31,7 @@ export async function getUserInfo() {
         error: result.error || '获取用户信息失败'
       };
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ 请求异常:', error.message);
     return {
       success: false,
@@ -36,7 +41,4 @@ export async function getUserInfo() {
 }
 
 export default getUserInfo;
-
-
-
 

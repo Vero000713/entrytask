@@ -1,4 +1,4 @@
-import api from './basic.js';
+import api from './basic';
 
 /**
  * 获取用户相关事件信息
