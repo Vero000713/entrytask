@@ -38,7 +38,7 @@ export async function login(username: string, password: string): Promise<LoginRe
       if (token) {
         console.log(`🎫 Token: ${token.substring}...`);
         
-        // 只保存 token 到 storage
+        // 保存 token 到 storage
         const saveSuccess = await Storage.setToken(token);
         
         if (saveSuccess) {
@@ -46,6 +46,10 @@ export async function login(username: string, password: string): Promise<LoginRe
         } else {
           console.log('⚠️  Token 保存失败');
         }
+        
+        // 设置 token 到 api 实例
+        api.setToken(token);
+        console.log('✅ Token 已设置到 api 实例');
         
         // 获取返回的用户信息
         const userData = (result.data as any)?.data?.user as ApiUserData | undefined;

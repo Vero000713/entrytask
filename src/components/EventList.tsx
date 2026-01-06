@@ -90,11 +90,18 @@ const EventList: React.FC<EventListProps> = ({
         try {
           setLoading(true);
           const result = await fetchEvents();
-          if (result.success && result.data?.events) {
-            const transformedData = transformEventData(result.data.events);
-            setActivities(transformedData);
+          if (result.success) {
+            // 如果成功，即使没有 events 也设置为空数组，不显示错误
+            if (result.data?.events) {
+              const transformedData = transformEventData(result.data.events);
+              setActivities(transformedData);
+            } else {
+              // 成功但没有 events，设置为空数组
+              setActivities([]);
+            }
           } else {
-            Alert.alert('错误', result.message || '获取事件列表失败');
+            // 只在真正失败时显示错误
+            Alert.alert('错误', result.error || result.message || '获取事件列表失败');
           }
         } catch (error) {
           console.error('加载事件失败:', error);

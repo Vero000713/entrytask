@@ -32,13 +32,8 @@ class ApiClient {
   async request(endpoint: string, options: RequestOptions = {}): Promise<ApiResponse> {
     const url = `${this.baseUrl}${endpoint}`;
     
-    // 请求拦截器：自动从 storage 获取 token
-    let requestToken = this.token;
-    if (!requestToken) {
-      // 动态导入 Storage 避免循环依赖
-      const { Storage } = await import('../utils/storage');
-      requestToken = await Storage.getToken();
-    }
+    // 直接使用实例的 token
+    const requestToken = this.token;
     
     const defaultOptions: RequestOptions = {
       method: 'GET',

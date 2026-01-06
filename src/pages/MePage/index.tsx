@@ -53,6 +53,11 @@ const MePage = () => {
     // 根据 tab index 获取对应的事件列表（每次切换 tab 都重新请求）
     useEffect(() => {
         const loadEvents = async () => {
+            // 防止重复请求：如果正在加载中，直接返回
+            if (loading[index]) {
+                return;
+            }
+
             let type: 'liked' | 'going' | 'past';
             let setState: (data: any[]) => void;
 
@@ -76,11 +81,18 @@ const MePage = () => {
             try {
                 setLoading(prev => ({ ...prev, [index]: true }));
                 const result = await fetchUserEvents(type);
-                if (result.success && result.data?.events) {
-                    const transformedData = transformEventData(result.data.events);
-                    setState(transformedData);
+                if (result.success) {
+                    // 如果成功，即使没有 events 也设置为空数组，不显示错误
+                    if (result.data?.events) {
+                        const transformedData = transformEventData(result.data.events);
+                        setState(transformedData);
+                    } else {
+                        // 成功但没有 events，设置为空数组
+                        setState([]);
+                    }
                 } else {
-                    Alert.alert('错误', result.message || '获取事件列表失败');
+                    // 只在真正失败时显示错误
+                    Alert.alert('错误', result.error || result.message || '获取事件列表失败');
                 }
             } catch (error) {
                 console.error('加载事件失败:', error);
