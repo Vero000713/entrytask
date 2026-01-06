@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 // 导入页面组件
@@ -6,6 +6,7 @@ import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
 import MePage from '../pages/MePage/index';
 import EventDetail from '../pages/EventDetail/index';
+import { Storage } from '../utils/storage';
 
 // 定义导航参数类型
 export type RootStackParamList = {
@@ -20,10 +21,39 @@ export type RootStackParamList = {
 const Stack = createStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
+  const [initialRouteName, setInitialRouteName] = useState<string>('Login');
+  const [isReady, setIsReady] = useState(false);
+
+  // 检查 token 是否存在，决定初始路由
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const token = await Storage.getToken();
+        if (token) {
+          setInitialRouteName('EventList');
+        } else {
+          setInitialRouteName('Login');
+        }
+      } catch (error) {
+        console.error('检查 token 失败:', error);
+        setInitialRouteName('Login');
+      } finally {
+        setIsReady(true);
+      }
+    };
+    
+    checkAuth();
+  }, []);
+
+  // 如果还没准备好，不渲染导航器
+  if (!isReady) {
+    return null; // 或者显示一个加载屏幕
+  }
+
   return (
     <NavigationContainer>
       <Stack.Navigator 
-        initialRouteName="Login"
+        initialRouteName={initialRouteName as 'Login' | 'EventList'}
         screenOptions={{
           // 全局导航栏样式
           headerStyle: {
