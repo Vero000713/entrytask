@@ -61,9 +61,19 @@ interface EventListProps {
   onEventsUpdate?: (updatedEvents: any[]) => void; // 当事件状态更新时的回调
   isLikesTab?: boolean; // 是否是 likes tab，用于取消点赞时移除事件
   isGoingTab?: boolean; // 是否是 going tab，用于取消参与时移除事件
+  onLikeStatusChange?: (eventId: string, isLiked: boolean) => void; // 当点赞状态改变时的回调
+  onGoingStatusChange?: (eventId: string, isGoing: boolean) => void; // 当参与状态改变时的回调
 }
 
-const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: externalLoading, onEventsUpdate, isLikesTab = false, isGoingTab = false }) => {
+const EventList: React.FC<EventListProps> = ({ 
+  events: externalEvents, 
+  loading: externalLoading, 
+  onEventsUpdate, 
+  isLikesTab = false, 
+  isGoingTab = false,
+  onLikeStatusChange,
+  onGoingStatusChange
+}) => {
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -140,6 +150,10 @@ const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: 
           if (onEventsUpdate) {
             onEventsUpdate(updated);
           }
+          // 通知父组件参与状态改变
+          if (onGoingStatusChange) {
+            onGoingStatusChange(eventId, !isCurrentlyGoing);
+          }
           return updated;
         });
       } else {
@@ -190,6 +204,10 @@ const EventList: React.FC<EventListProps> = ({ events: externalEvents, loading: 
           // 如果有外部数据更新回调，调用它
           if (onEventsUpdate) {
             onEventsUpdate(updated);
+          }
+          // 通知父组件点赞状态改变
+          if (onLikeStatusChange) {
+            onLikeStatusChange(eventId, !isCurrentlyLiked);
           }
           return updated;
         });

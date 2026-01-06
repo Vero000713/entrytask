@@ -85,10 +85,7 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
             }
             style={styles.smallIcon}
           />
-          <Text style={[
-            styles.goingButtonText,
-            item.isGoing && styles.goingButtonTextActive
-          ]}>
+          <Text style={item.isGoing ? styles.goingButtonTextActive : styles.goingButtonText}>
             {item.isGoing ? 'I am going!' : `${item.goingCount} Going`}
           </Text>
         </TouchableOpacity>
@@ -105,8 +102,8 @@ const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }
             }
             style={styles.smallIcon}
           />
-          <Text style={styles.likeCount}>
-            {item.isLiked ? 'Like it' : `${item.likeCount} Likes`}
+          <Text style={item.isLiked ? styles.likeCountActive : styles.likeCount}>
+            {item.isLiked ? 'I like it' : `${item.likeCount} Likes`}
           </Text>
           <Text>{item.isLiked}</Text>
         </TouchableOpacity>
@@ -201,6 +198,7 @@ const styles = StyleSheet.create({
     color: "#AC8EC9",
   },
   goingButtonTextActive: {
+    fontSize: 12,
     color: 'black'
   },
   likeButton: {
@@ -212,6 +210,10 @@ const styles = StyleSheet.create({
   likeCount: {
     fontSize: 12,
     color: "#AC8EC9",
+  },
+  likeCountActive: {
+    color: 'black',
+    fontSize: 12,
   },
 });
 
