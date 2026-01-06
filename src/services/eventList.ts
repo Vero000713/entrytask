@@ -144,5 +144,3 @@ export async function unlikeEvent(eventId: string | number) {
   return api.delete(`/events/${eventId}/likes`);
 }
 
-export { fetchEvents, fetchChannels, joinEvent, leaveEvent, likeEvent, unlikeEvent };
-
