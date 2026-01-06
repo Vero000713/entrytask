@@ -43,6 +43,7 @@ export const transformEventData = (events: any[]) => {
     channel: event.channel?.name || 'Unknown Channel',
     title: event.name,
     dateRange: formatDateRange(event.begin_time, event.end_time),
+    beginTime: event.begin_time, // 添加开始时间用于判断是否过期
     description: event.description || '',
     isGoing: event.me_going || false,
     goingCount: event.goings_count || 0,

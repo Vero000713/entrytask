@@ -44,6 +44,9 @@ dependencies:
   react-native-screens:
     specifier: ^4.19.0
     version: 4.19.0(react-native@0.83.1)(react@19.2.0)
+  react-native-toast-message:
+    specifier: ^2.3.3
+    version: 2.3.3(react-native@0.83.1)(react@19.2.0)
   react-native-vector-icons:
     specifier: ^10.3.0
     version: 10.3.0
@@ -5949,6 +5952,16 @@ packages:
     peerDependencies:
       react-native: '*'
     dependencies:
+      react-native: 0.83.1(@babel/core@7.25.2)(@react-native-community/cli@20.0.0)(@react-native/metro-config@0.83.1)(@types/react@19.2.0)(react@19.2.0)
+    dev: false
+
+  /react-native-toast-message@2.3.3(react-native@0.83.1)(react@19.2.0):
+    resolution: {integrity: sha512-4IIUHwUPvKHu4gjD0Vj2aGQzqPATiblL1ey8tOqsxOWRPGGu52iIbL8M/mCz4uyqecvPdIcMY38AfwRuUADfQQ==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+    dependencies:
+      react: 19.2.0
       react-native: 0.83.1(@babel/core@7.25.2)(@react-native-community/cli@20.0.0)(@react-native/metro-config@0.83.1)(@types/react@19.2.0)(react@19.2.0)
     dev: false
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { SafeAreaView, StyleSheet, View, Text, Alert } from 'react-native';
 import { TabView } from '@rneui/themed';
 import Header from '../../components/Header';
@@ -20,6 +20,24 @@ const MePage = () => {
         1: false,
         2: false,
     });
+
+    // 使用 ref 来存储最新的列表，以便在回调中访问
+    const likedEventsRef = useRef<any[]>([]);
+    const goingEventsRef = useRef<any[]>([]);
+    const pastEventsRef = useRef<any[]>([]);
+
+    // 同步 ref 和 state
+    useEffect(() => {
+        likedEventsRef.current = likedEvents;
+    }, [likedEvents]);
+
+    useEffect(() => {
+        goingEventsRef.current = goingEvents;
+    }, [goingEvents]);
+
+    useEffect(() => {
+        pastEventsRef.current = pastEvents;
+    }, [pastEvents]);
 
     // 获取用户信息
     useEffect(() => {
@@ -91,6 +109,128 @@ const MePage = () => {
         }
     };
 
+    // 处理点赞状态改变
+    const handleLikeStatusChange = (eventId: string, isLiked: boolean) => {
+        // 更新 likedEvents 列表
+        if (isLiked) {
+            // 如果点赞，需要将事件添加到 likedEvents（如果还没有）
+            setLikedEvents(prev => {
+                const exists = prev.find(e => e.id === eventId);
+                if (!exists) {
+                    // 从 ref 中获取最新的事件信息
+                    const foundEvent = pastEventsRef.current.find(e => e.id === eventId) || 
+                                      goingEventsRef.current.find(e => e.id === eventId);
+                    if (foundEvent) {
+                        return [...prev, { ...foundEvent, isLiked: true }];
+                    }
+                }
+                return prev;
+            });
+        } else {
+            // 如果取消点赞，从 likedEvents 中移除
+            setLikedEvents(prev => prev.filter(e => e.id !== eventId));
+        }
+
+        // 更新 pastEvents 中的点赞状态
+        setPastEvents(prev => {
+            const eventIndex = prev.findIndex(e => e.id === eventId);
+            if (eventIndex !== -1) {
+                return prev.map(event =>
+                    event.id === eventId
+                        ? {
+                            ...event,
+                            isLiked,
+                            likeCount: isLiked
+                                ? event.likeCount + 1
+                                : Math.max(0, event.likeCount - 1),
+                        }
+                        : event
+                );
+            }
+            return prev;
+        });
+
+        // 更新 goingEvents 中的点赞状态
+        setGoingEvents(prev => {
+            const eventIndex = prev.findIndex(e => e.id === eventId);
+            if (eventIndex !== -1) {
+                return prev.map(event =>
+                    event.id === eventId
+                        ? {
+                            ...event,
+                            isLiked,
+                            likeCount: isLiked
+                                ? event.likeCount + 1
+                                : Math.max(0, event.likeCount - 1),
+                        }
+                        : event
+                );
+            }
+            return prev;
+        });
+    };
+
+    // 处理参与状态改变
+    const handleGoingStatusChange = (eventId: string, isGoing: boolean) => {
+        // 更新 goingEvents 列表
+        if (isGoing) {
+            // 如果参与，需要将事件添加到 goingEvents（如果还没有）
+            setGoingEvents(prev => {
+                const exists = prev.find(e => e.id === eventId);
+                if (!exists) {
+                    // 从 ref 中获取最新的事件信息
+                    const foundEvent = pastEventsRef.current.find(e => e.id === eventId) || 
+                                      likedEventsRef.current.find(e => e.id === eventId);
+                    if (foundEvent) {
+                        return [...prev, { ...foundEvent, isGoing: true }];
+                    }
+                }
+                return prev;
+            });
+        } else {
+            // 如果取消参与，从 goingEvents 中移除
+            setGoingEvents(prev => prev.filter(e => e.id !== eventId));
+        }
+
+        // 更新 pastEvents 中的参与状态
+        setPastEvents(prev => {
+            const eventIndex = prev.findIndex(e => e.id === eventId);
+            if (eventIndex !== -1) {
+                return prev.map(event =>
+                    event.id === eventId
+                        ? {
+                            ...event,
+                            isGoing,
+                            goingCount: isGoing
+                                ? event.goingCount + 1
+                                : Math.max(0, event.goingCount - 1),
+                        }
+                        : event
+                );
+            }
+            return prev;
+        });
+
+        // 更新 likedEvents 中的参与状态
+        setLikedEvents(prev => {
+            const eventIndex = prev.findIndex(e => e.id === eventId);
+            if (eventIndex !== -1) {
+                return prev.map(event =>
+                    event.id === eventId
+                        ? {
+                            ...event,
+                            isGoing,
+                            goingCount: isGoing
+                                ? event.goingCount + 1
+                                : Math.max(0, event.goingCount - 1),
+                        }
+                        : event
+                );
+            }
+            return prev;
+        });
+    };
+
     return (
         <SafeAreaView style={styles.container}>
             <Header showHomeIcon={true} />
@@ -113,6 +253,8 @@ const MePage = () => {
                         loading={loading[0]} 
                         onEventsUpdate={(updated) => handleEventsUpdate(updated, 0)}
                         isLikesTab={true}
+                        onLikeStatusChange={handleLikeStatusChange}
+                        onGoingStatusChange={handleGoingStatusChange}
                     />
                 </TabView.Item>
                 <TabView.Item style={styles.tabViewItem}>
@@ -121,6 +263,8 @@ const MePage = () => {
                         loading={loading[1]} 
                         onEventsUpdate={(updated) => handleEventsUpdate(updated, 1)}
                         isGoingTab={true}
+                        onLikeStatusChange={handleLikeStatusChange}
+                        onGoingStatusChange={handleGoingStatusChange}
                     />
                 </TabView.Item>
                 <TabView.Item style={styles.tabViewItem}>
@@ -128,6 +272,8 @@ const MePage = () => {
                         events={pastEvents} 
                         loading={loading[2]} 
                         onEventsUpdate={(updated) => handleEventsUpdate(updated, 2)}
+                        onLikeStatusChange={handleLikeStatusChange}
+                        onGoingStatusChange={handleGoingStatusChange}
                     />
                 </TabView.Item>
             </TabView>
