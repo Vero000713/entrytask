@@ -8,7 +8,7 @@ import DetailHeader from './components/DetailHeader';
 import { EventDetailHeader } from './components/DetailHeader';
 import { secureUrl,formatDaysAgo } from '../../utils/formats';
 import DetailTab from './components/DetailTab';
-import { StyleSheet } from 'react-native';
+import { StyleSheet,ScrollView } from 'react-native';
 import DetailView from './components/DetailView';
 import { Divider } from '@rneui/themed';
 import WhenWhere from './components/WhenWhere';
@@ -56,7 +56,9 @@ const EventDetail = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Header showHomeIcon={true} />
+              <Header showHomeIcon={true} />
+            <ScrollView>
+          
              {/* 详情页标题部分 */}
              {eventDetailHeader?<DetailHeader eventDetailHeader={eventDetailHeader} />:null}
               <DetailTab />
@@ -64,6 +66,7 @@ const EventDetail = () => {
             {eventDetail?<DetailView images={eventDetail.images || []} description={eventDetail.description || ''} />:null}
             <Divider style={styles.divider} />
             {whenWhereData?<WhenWhere data={whenWhereData}/>:null}
+            </ScrollView>
         </SafeAreaView>
     )
 }

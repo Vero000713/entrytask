@@ -85,6 +85,14 @@ function formatDaysAgo(isoString: string): string {
   return `Published ${diffInDays} days ago`;
 }
 
+// 将时间转换为am/pm格式
 
+function getAmPm(isoString: string): string {
+  const date = new Date(isoString);
+  const hours = date.getHours(); // 获取小时（0-23）
+  
+  // 判断上午或下午
+  return hours < 12 ? 'am' : 'pm';
+}
 
-export { secureUrl, formatDateTime,transformEventData ,formatDaysAgo };
+export { secureUrl, formatDateTime,transformEventData ,formatDaysAgo,getAmPm };

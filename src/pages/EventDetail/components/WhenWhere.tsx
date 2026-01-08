@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet, Image } from "react-native"
 import { Divider } from "@rneui/themed"
 import { formatDateTime } from "../../../utils/formats";
+import { getAmPm } from "../../../utils/formats";
+
 export interface WhenWhereProps {
     begin_time?: string;
     end_time?: string;
@@ -17,15 +19,26 @@ const WhenWhere = ({ data }: { data: WhenWhereProps }) => {
                 <View style={styles.timeContainer}>
                     <View style={styles.beginTimeContainer}>
                         {/* 日期 */}
+                        <View style={styles.dateContainer}>
+                        <Image source={require('../../../assets/icons/rightArrow.png')} style={styles.timeIcon} />
                         <Text style={styles.date}>{formatDateTime(data.begin_time || '').split(' ').slice(0, 3).join(' ')}</Text>
+                        </View>
                         {/* 时间 */}
-                        <Text style={styles.time}>{formatDateTime(data.begin_time || '').split(' ').slice(3).join(' ')}</Text>
+                        <Text style={styles.time}>
+                            {formatDateTime(data.begin_time || '').split(' ').slice(3).join(' ')}
+                           <Text style={styles.amPm}>{getAmPm(data.begin_time || '')}</Text>
+                        </Text>
                     </View>
                     <View style={styles.endTimeContainer}>
                         {/* 日期 */}
+                        <View style={styles.dateContainer}>
+                        <Image source={require('../../../assets/icons/leftArrow.png')} style={styles.timeIcon} />
                         <Text style={styles.date}>{formatDateTime(data.end_time || '').split(' ').slice(0, 3).join(' ')}</Text>
+                        </View>
                         {/* 时间 */}
-                        <Text style={styles.time}>{formatDateTime(data.end_time || '').split(' ').slice(3).join(' ')}</Text>
+                        <Text style={styles.time}>{formatDateTime(data.end_time || '').split(' ').slice(3).join(' ')}
+                            <Text style={styles.amPm}>{getAmPm(data.end_time || '')}</Text>
+                        </Text>
                     </View>
 
                 </View>
@@ -49,7 +62,12 @@ const styles = StyleSheet.create({
 
 
         padding: 10,
+        paddingVertical: 16,
 
+    },
+    whereContainer: {
+        padding: 10,
+        paddingVertical: 16,
     },
     timeContainer: {
         display: 'flex',
@@ -75,21 +93,34 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
     },
-    whereContainer: {
-
-        paddingHorizontal: 10,
+    amPm: {
+        fontSize: 12,
+        fontWeight: '400',
+        color: '#AECB4F',
     },
-
+    dateContainer: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 6,
+    },
     date: {
         fontSize: 16,
         fontWeight: '400',
         color: '#67616D',
+       
     },
 
     time: {
+        lineHeight: 40,
         fontSize: 32,
         fontWeight: '400',
         color: '#AECB4F',
+    },
+    timeIcon: {
+        width: 16,
+        height: 14,
+        marginRight: 5,
     },
     whereTitle: {
         borderLeftWidth: 4,
