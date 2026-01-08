@@ -13,7 +13,11 @@ import DetailView from './components/DetailView';
 import { Divider } from '@rneui/themed';
 import WhenWhere from './components/WhenWhere';
 import { WhenWhereProps } from './components/WhenWhere';
+import RelativeUsers from './components/RelativeUsers';
+
+
 interface EventDetailData {
+    id?:number;
     channel?:string;
     title?: string;
     username?: string;
@@ -36,6 +40,7 @@ const EventDetail = () => {
                 if(res.success&&res.data){
                     setEventDetail(res.data.event);
                     setEventDetailHeader({
+                
                         title:res.data.event.name,
                         channel:res.data.event.channel.name,
                         username:res.data.event.creator.username,
@@ -66,6 +71,8 @@ const EventDetail = () => {
             {eventDetail?<DetailView images={eventDetail.images || []} description={eventDetail.description || ''} />:null}
             <Divider style={styles.divider} />
             {whenWhereData?<WhenWhere data={whenWhereData}/>:null}
+
+            <RelativeUsers  eventId={eventDetail?.id as number}   />
             </ScrollView>
         </SafeAreaView>
     )

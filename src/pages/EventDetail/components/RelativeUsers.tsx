@@ -1,0 +1,117 @@
+import { View, Text, Image, StyleSheet } from 'react-native';
+import { fetchEventParticipants, fetchEventLikes } from '../../../services/eventDetail';
+import { useEffect, useState } from 'react';
+import { secureUrl } from '../../../utils/formats';
+import { Divider } from '@rneui/themed';
+interface RelativeUsersProps {
+    eventId: number;
+}
+
+const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
+    const [goingUsersAvatars, setGoingUsersAvatars] = useState<any[]>([]);
+    const [likedUsersAvatars, setLikedUsersAvatars] = useState<any[]>([]);
+    useEffect(() => {
+        if (eventId) {
+            console.log("eventId", eventId);
+            fetchEventParticipants(eventId).then(res => {
+                setGoingUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
+                console.log("userssssss", res.data.users);
+                console.log(111111, goingUsersAvatars)
+            }).catch(err => {
+                console.log(err);
+            });
+            fetchEventLikes(eventId).then(res => {
+                setLikedUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
+                console.log(222222, likedUsersAvatars)
+            }).catch(err => {
+                console.log(err);
+            });
+        }
+    }, [eventId]);
+    return (
+        <View style={styles.container}>
+            {/* 参加活动的人 */}
+            <View style={styles.userContainer}>
+                <View style={styles.userTextContainer}>
+                    <Image source={require('../../../assets/icons/check.png')} style={styles.smallIcon} />
+                    <Text style={styles.smallText}>{goingUsersAvatars.length} going</Text>
+                </View>
+                <View style={styles.userAvatarsContainer}>
+                    {goingUsersAvatars.map((avator, index) => {
+                        return (
+                            <Image key={index} source={{ uri: avator }} style={styles.userAvatar} />
+                        )
+                    })}
+                </View>
+            </View>
+            <Divider style={styles.divider} />
+            {/* 喜欢活动的人 */}
+            <View style={styles.userContainer}>
+                <View style={styles.userTextContainer}>
+                    <Image source={require('../../../assets/icons/heart.png')} style={styles.smallIcon} />
+                    <Text style={styles.smallText}>{likedUsersAvatars.length} likes</Text>
+                </View>
+                <View style={styles.userAvatarsContainer}>
+                    {likedUsersAvatars.map((avator,index)=>{
+                        return (
+                            <Image key={index} source={{ uri: avator }} style={styles.userAvatar} />
+                        )
+                    })}
+                </View>
+            </View>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        borderBottomWidth: 1,
+        borderBottomColor: '#E8E8E8',
+        borderTopWidth: 1,
+        borderTopColor: '#E8E8E8',
+    },
+    divider: {
+        borderBottomWidth: 1,
+        borderBottomColor: '#E8E8E8',
+        width: '95%',
+        alignSelf: 'center',
+    },
+    userContainer: {
+        padding: 16,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+
+    },
+    userTextContainer: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    smallIcon: {
+        width: 12,
+        height: 12,
+
+    },
+    smallText: {
+        fontSize: 12,
+        fontWeight: '400',
+        color: '#67616D',
+        marginLeft: 5,
+    },
+    userAvatarsContainer: {
+        marginLeft: 17,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    userAvatar: {
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        marginRight:7,
+    }
+
+});
+
+export default RelativeUsers;
