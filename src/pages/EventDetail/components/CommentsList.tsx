@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { useEffect, useState } from 'react';
 import { fetchEventComments } from '../../../services/eventDetail';
 import { secureUrl } from '../../../utils/formats';
+import { formatRelativeTime } from '../../../utils/formats';
 interface CommentsListProps {
     eventId: number;
 }
@@ -31,7 +32,7 @@ const CommentsList = ({ eventId }: CommentsListProps) => {
                             <Text style={styles.commentUsername}>{comment.user.username}
                             
                             </Text>
-                            <Text style={styles.commentTime}>{comment.create_time}</Text>
+                            <Text style={styles.commentTime}>{`${formatRelativeTime(comment.create_time as string)} ago`}</Text>
                             <View style={styles.replyButton}>
                                 <Image source={require('../../../assets/icons/reply.png')} style={styles.replyButtonImage} />
                             </View>

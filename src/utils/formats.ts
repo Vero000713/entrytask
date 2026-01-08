@@ -60,29 +60,48 @@ const transformEventData = (events:any[])=>{
  * @param isoString ISO 时间字符串，如 '2025-12-29T04:27:49.419Z'
  * @returns 如 'Published 2 days ago'
  */
-function formatDaysAgo(isoString: string): string {
+function formatRelativeTime(isoString: string): string {
   const now = new Date();
   const past = new Date(isoString);
   
-  // 计算相差的天数
+  // 计算相差的毫秒数
   const diffInMs = now.getTime() - past.getTime();
-  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
   
   // 处理无效时间
-  if (isNaN(diffInDays) || diffInDays < 0) {
-    return 'Published just now';
+  if (isNaN(diffInMs) || diffInMs < 0) {
+    return 'Just now';
   }
   
-  // 按天数返回
-  if (diffInDays === 0) {
-    return 'Published today';
+  // 计算各个时间单位
+  const diffInSeconds = Math.floor(diffInMs / 1000);
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInDays = Math.floor(diffInHours / 24);
+  const diffInMonths = Math.floor(diffInDays / 30);
+  const diffInYears = Math.floor(diffInDays / 365);
+  console.log('isoString', isoString);
+  // 按时间单位返回
+  if (diffInYears > 0) {
+    return diffInYears === 1 ? '1 year' : `${diffInYears} years`;
   }
   
-  if (diffInDays === 1) {
-    return 'Published 1 day ago';
+  if (diffInMonths > 0) {
+    return diffInMonths === 1 ? '1 month' : `${diffInMonths} months`;
   }
   
-  return `Published ${diffInDays} days ago`;
+  if (diffInDays > 0) {
+    return diffInDays === 1 ? '1 day' : `${diffInDays} days`;
+  }
+  
+  if (diffInHours > 0) {
+    return diffInHours === 1 ? '1 hour' : `${diffInHours} hours`;
+  }
+  
+  if (diffInMinutes > 0) {
+    return diffInMinutes === 1 ? '1 minute' : `${diffInMinutes} minutes`;
+  }
+  
+  return diffInSeconds < 10 ? 'Just now' : `${diffInSeconds} seconds`;
 }
 
 // 将时间转换为am/pm格式
@@ -95,4 +114,4 @@ function getAmPm(isoString: string): string {
   return hours < 12 ? 'am' : 'pm';
 }
 
-export { secureUrl, formatDateTime,transformEventData ,formatDaysAgo,getAmPm };
+export { secureUrl, formatDateTime,transformEventData ,formatRelativeTime,getAmPm };

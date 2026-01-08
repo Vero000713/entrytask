@@ -6,16 +6,16 @@ import { fetchEventDetail } from '../../services/eventDetail';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DetailHeader from './components/DetailHeader';
 import { EventDetailHeader } from './components/DetailHeader';
-import { secureUrl,formatDaysAgo } from '../../utils/formats';
+import { secureUrl,formatRelativeTime } from '../../utils/formats';
 import DetailTab from './components/DetailTab';
 import { StyleSheet,ScrollView } from 'react-native';
 import DetailView from './components/DetailView';
 import { Divider } from '@rneui/themed';
 import WhenWhere from './components/WhenWhere';
 import { WhenWhereProps } from './components/WhenWhere';
-import RelativeUsers from './components/RelativeUsers';
 import CommentsList from './components/CommentsList';
-
+import RelativeUsers from './components/RelativeUsers';
+import ActionBar from './components/ActionBar';
 interface EventDetailData {
     id?:number;
     channel?:string;
@@ -44,7 +44,7 @@ const EventDetail = () => {
                         title:res.data.event.name,
                         channel:res.data.event.channel.name,
                         username:res.data.event.creator.username,
-                        time:formatDaysAgo(res.data.event.create_time),
+                        time:res.data.event.create_time,
                         avatar:secureUrl(res.data.event.creator.avatar),
                     });
                     setWhenWhereData({
@@ -81,6 +81,7 @@ const EventDetail = () => {
             {/* 评论列表 */}
             <CommentsList eventId={eventDetail?.id as number} />
             </ScrollView>
+            <ActionBar />
         </SafeAreaView>
     )
 }

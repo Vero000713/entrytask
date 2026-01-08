@@ -1,4 +1,4 @@
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet,Dimensions } from 'react-native';
 import { fetchEventParticipants, fetchEventLikes } from '../../../services/eventDetail';
 import { useEffect, useState } from 'react';
 import { secureUrl } from '../../../utils/formats';
@@ -7,22 +7,35 @@ interface RelativeUsersProps {
     eventId: number;
 }
 
+
 const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
     const [goingUsersAvatars, setGoingUsersAvatars] = useState<any[]>([]);
     const [likedUsersAvatars, setLikedUsersAvatars] = useState<any[]>([]);
+    const [containerWidth, setContainerWidth] = useState(0);
+    const [avatarNums, setAvatarNums] = useState(0);
+    const handleLayout = (event :any) => {
+        const { width } = event.nativeEvent.layout;
+        setContainerWidth(width);
+        setAvatarNums(Math.floor(width / 45));
+        console.log('容器宽度:', width,avatarNums);
+    };
+    //TODO 完善这个显示
+    
+
+
+
     useEffect(() => {
         if (eventId) {
             console.log("eventId", eventId);
             fetchEventParticipants(eventId).then(res => {
                 setGoingUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
-                console.log("userssssss", res.data.users);
-                console.log(111111, goingUsersAvatars)
+           
             }).catch(err => {
                 console.log(err);
             });
             fetchEventLikes(eventId).then(res => {
                 setLikedUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
-                console.log(222222, likedUsersAvatars)
+             
             }).catch(err => {
                 console.log(err);
             });
@@ -37,7 +50,7 @@ const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
                     <Text style={styles.smallText}>{goingUsersAvatars.length} going</Text>
                 </View>
                 <View style={styles.userAvatarsContainer}>
-                    {goingUsersAvatars.map((avator, index) => {
+                    {goingUsersAvatars.slice(0, avatarNums).map((avator, index) => {
                         return (
                             <Image key={index} source={{ uri: avator }} style={styles.userAvatar} />
                         )
@@ -46,13 +59,16 @@ const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
             </View>
             <Divider style={styles.divider} />
             {/* 喜欢活动的人 */}
-            <View style={styles.userContainer}>
-                <View style={styles.userTextContainer}>
+            <View style={styles.userContainer}  >
+                <View style={styles.userTextContainer}
+                >
                     <Image source={require('../../../assets/icons/heart.png')} style={styles.smallIcon} />
                     <Text style={styles.smallText}>{likedUsersAvatars.length} likes</Text>
                 </View>
-                <View style={styles.userAvatarsContainer}>
-                    {likedUsersAvatars.map((avator,index)=>{
+                <View style={styles.userAvatarsContainer}
+                 onLayout={handleLayout}
+               >
+                    {likedUsersAvatars.slice(0, avatarNums).map((avator,index)=>{
                         return (
                             <Image key={index} source={{ uri: avator }} style={styles.userAvatar} />
                         )
@@ -81,7 +97,7 @@ const styles = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-
+      
     },
     userTextContainer: {
         display: 'flex',
@@ -101,6 +117,7 @@ const styles = StyleSheet.create({
         marginLeft: 5,
     },
     userAvatarsContainer: {
+        width: '100%',
         marginLeft: 17,
         display: 'flex',
         flexDirection: 'row',

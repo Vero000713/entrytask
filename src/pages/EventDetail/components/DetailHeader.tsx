@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Image } from 'react-native';
-
+import { formatRelativeTime } from '../../../utils/formats';
 
 export interface EventDetailHeader {
     channel?:string;
@@ -9,6 +9,7 @@ export interface EventDetailHeader {
     avatar?: string;
 }
 const DetailHeader = ({eventDetailHeader}:{eventDetailHeader:EventDetailHeader}) => {
+    console.log('eventDetailHeader', eventDetailHeader);
     return (
         <View style={styles.container}>
             <View style={styles.channelContainer}>
@@ -24,7 +25,7 @@ const DetailHeader = ({eventDetailHeader}:{eventDetailHeader:EventDetailHeader})
               </View>
               <View>
                 <Text style={styles.username}>{eventDetailHeader.username}</Text>
-                <Text style={styles.time}>{eventDetailHeader.time}</Text>
+                <Text style={styles.time}>{`Published ${formatRelativeTime(eventDetailHeader.time as string)} ago`}</Text>
               </View>
             </View>
         </View>
