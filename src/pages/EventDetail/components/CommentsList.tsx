@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image ,TouchableOpacity} from 'react-native';
 import { useEffect, useState } from 'react';
 import { fetchEventComments } from '../../../services/eventDetail';
 import { secureUrl } from '../../../utils/formats';
@@ -33,9 +33,9 @@ const CommentsList = ({ eventId }: CommentsListProps) => {
                             
                             </Text>
                             <Text style={styles.commentTime}>{`${formatRelativeTime(comment.create_time as string)} ago`}</Text>
-                            <View style={styles.replyButton}>
+                            <TouchableOpacity style={styles.replyButton}>
                                 <Image source={require('../../../assets/icons/reply.png')} style={styles.replyButtonImage} />
-                            </View>
+                            </TouchableOpacity>
                         </View>
                         <View>
                             <Text style={styles.commentContentText}>{comment.comment}</Text>

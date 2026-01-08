@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import Header from '../../components/Header';
 import { useRoute, } from '@react-navigation/native';
-import { useEffect ,useState} from 'react';
+import { useEffect ,useState, useCallback} from 'react';
 import { fetchEventDetail } from '../../services/eventDetail';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DetailHeader from './components/DetailHeader';
@@ -33,6 +33,19 @@ const EventDetail = () => {
     const [eventDetail,setEventDetail]=useState<EventDetailData | null>(null);
     const [eventDetailHeader,setEventDetailHeader]=useState<EventDetailHeader>();
     const [whenWhereData,setWhenWhereData]=useState<WhenWhereProps | null>(null);
+    const [ifComment,setIfComment]=useState(false);
+    const toggleComment = () => {
+        setIfComment(!ifComment);
+        console.log('ifComment',ifComment);
+    };
+
+    const handleTabChange = (index: number) => {
+        console.log('000000000000000')
+        console.log('index11111',index);
+    };
+
+
+
     useEffect(()=>{
         if(eventId){
             fetchEventDetail(eventId).then(res=>{
@@ -70,7 +83,7 @@ const EventDetail = () => {
           
              {/* 详情页标题部分 */}
              {eventDetailHeader?<DetailHeader eventDetailHeader={eventDetailHeader} />:null}
-              <DetailTab />
+              <DetailTab onTabChange={handleTabChange} />
               {/* 图片列表和详情 */}
             {eventDetail?<DetailView images={eventDetail.images || []} description={eventDetail.description || ''} />:null}
             <Divider style={styles.divider} />
@@ -81,7 +94,7 @@ const EventDetail = () => {
             {/* 评论列表 */}
             <CommentsList eventId={eventDetail?.id as number} />
             </ScrollView>
-            <ActionBar />
+            <ActionBar ifComment={ifComment} onToggleComment={toggleComment}  />
         </SafeAreaView>
     )
 }
