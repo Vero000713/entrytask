@@ -121,8 +121,7 @@ export async function joinEvent(eventId: string | number) {
  * 离开事件
  * DELETE /events/{id}/participants
  */
-export async function leaveEvent(eventId: string | number) {
-  // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
+export async function leaveEvent(eventId:string|number){
   return api.delete(`/events/${eventId}/participants`);
 }
 

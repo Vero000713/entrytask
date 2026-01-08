@@ -1,58 +1,85 @@
-import React from 'react';
-import { StyleSheet, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text } from 'react-native';
 import Header from '../../components/Header';
+import { useRoute, } from '@react-navigation/native';
+import { useEffect ,useState} from 'react';
 import { fetchEventDetail } from '../../services/eventDetail';
-import { useRoute } from '@react-navigation/native';
-import { useState } from 'react';
-import { useEffect } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import DetailHeader from './components/DetailHeader';
+import { EventDetailHeader } from './components/DetailHeader';
+import { secureUrl,formatDaysAgo } from '../../utils/formats';
 import DetailTab from './components/DetailTab';
+import { StyleSheet } from 'react-native';
 import DetailView from './components/DetailView';
-import RelativeUsers from './components/relativeUsers';
+import { Divider } from '@rneui/themed';
+import WhenWhere from './components/WhenWhere';
+import { WhenWhereProps } from './components/WhenWhere';
+interface EventDetailData {
+    channel?:string;
+    title?: string;
+    username?: string;
+    time?: string;
+    avatar?: string;
+    images?: string[];
+    description?: string;
+}
 
 const EventDetail = () => {
-  const { eventId } = useRoute<any>().params;
-  const [eventDetail, setEventDetail] = useState<any>(null);
-  
-  useEffect(() => {
-    fetchEventDetail(eventId).then(res => {
-      if (res.success && res.data) {
-        setEventDetail(res.data.event);
-        console.log(res.data.event);
-      }
-    }).catch(err => {
-      console.log(err);
-    });
-  }, [eventId]);
-  
-  return (
-    <SafeAreaView style={styles.container} >
-      <Header showHomeIcon={true} />
-      <ScrollView>
-        {/* Header */}
-        {eventDetail && <DetailHeader event={eventDetail} />}
-        
-        {/* Tabs */}
-        <DetailTab index={0} onChange={() => {}} />
-        
-        {/* Content */}
-        {eventDetail && (
-          <>
-            <DetailView event={eventDetail} />
-            <RelativeUsers eventId={eventId} />
-          </>
-        )}
-      </ScrollView>
-    </SafeAreaView>
-  );
-};
+    const route=useRoute();
+    const {eventId}=route.params as {eventId:number};
+    const [eventDetail,setEventDetail]=useState<EventDetailData | null>(null);
+    const [eventDetailHeader,setEventDetailHeader]=useState<EventDetailHeader>();
+    const [whenWhereData,setWhenWhereData]=useState<WhenWhereProps | null>(null);
+    useEffect(()=>{
+        if(eventId){
+            fetchEventDetail(eventId).then(res=>{
+                
+                if(res.success&&res.data){
+                    setEventDetail(res.data.event);
+                    setEventDetailHeader({
+                        title:res.data.event.name,
+                        channel:res.data.event.channel.name,
+                        username:res.data.event.creator.username,
+                        time:formatDaysAgo(res.data.event.create_time),
+                        avatar:secureUrl(res.data.event.creator.avatar),
+                    });
+                    setWhenWhereData({
+                        begin_time:res.data.event.begin_time,
+                        end_time:res.data.event.end_time,
+                        location:res.data.event.location,
+                        location_detail:res.data.event.location_detail,
+                    });
+                }
+            }); //TODO catch error
+        }
+      
+    },[eventId]);
 
+    return (
+        <SafeAreaView style={styles.container}>
+            <Header showHomeIcon={true} />
+             {/* 详情页标题部分 */}
+             {eventDetailHeader?<DetailHeader eventDetailHeader={eventDetailHeader} />:null}
+              <DetailTab />
+              {/* 图片列表和详情 */}
+            {eventDetail?<DetailView images={eventDetail.images || []} description={eventDetail.description || ''} />:null}
+            <Divider style={styles.divider} />
+            {whenWhereData?<WhenWhere data={whenWhereData}/>:null}
+        </SafeAreaView>
+    )
+}
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: 'white',
-  },
+    container: {
+        flex: 1,
+        backgroundColor: 'white',
+    },
+    divider: {
+        marginVertical: 5,
+        borderBottomWidth: 1,
+        borderBottomColor: '#E8E8E8',
+        width: '95%',
+        alignSelf: 'center',
+    },
 });
 
 export default EventDetail;

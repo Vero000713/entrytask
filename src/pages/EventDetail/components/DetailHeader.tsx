@@ -1,133 +1,81 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-} from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 
-// react native 只支持https图片，所以需要将http转为https
-const secureUrl = (url: string | undefined): string => {
-  if (!url) return '';
-  // 如果已经是 https 就直接返回
-  if (url.startsWith('https://')) return url;
-  // 将 http 转为 https
-  return url.replace('http://', 'https://');
-};
 
-// 格式化时间为 "Published X days ago" 格式
-const formatTimeAgo = (createTime: string): string => {
-  const now = new Date();
-  const createDate = new Date(createTime);
-  const diffTime = Math.abs(now.getTime() - createDate.getTime());
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-  
-  if (diffDays === 0) {
-    const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
-    if (diffHours === 0) {
-      const diffMinutes = Math.floor(diffTime / (1000 * 60));
-      return diffMinutes <= 1 ? 'Published just now' : `Published ${diffMinutes} minutes ago`;
-    }
-    return diffHours === 1 ? 'Published 1 hour ago' : `Published ${diffHours} hours ago`;
-  } else if (diffDays === 1) {
-    return 'Published 1 day ago';
-  } else {
-    return `Published ${diffDays} days ago`;
-  }
-};
-
-interface DetailHeaderProps {
-  event: {
-    name: string;
-    channel?: {
-      name: string;
-    };
-    creator?: {
-      username: string;
-      avatar?: string;
-    };
-    create_time: string;
-  };
+export interface EventDetailHeader {
+    channel?:string;
+    title?: string;
+    username?: string;
+    time?: string;
+    avatar?: string;
+}
+const DetailHeader = ({eventDetailHeader}:{eventDetailHeader:EventDetailHeader}) => {
+    return (
+        <View style={styles.container}>
+            <View style={styles.channelContainer}>
+                <Text style={styles.channel}>{eventDetailHeader.channel}</Text>
+            </View>
+            <View>
+              <Text style={styles.title}>{eventDetailHeader.title}</Text>
+            </View>
+            {/* 头像 名字 时间 */}
+            <View style={styles.userInfo}>
+              <View>
+                <Image source={{ uri: eventDetailHeader.avatar }} style={styles.avatar} />
+              </View>
+              <View>
+                <Text style={styles.username}>{eventDetailHeader.username}</Text>
+                <Text style={styles.time}>{eventDetailHeader.time}</Text>
+              </View>
+            </View>
+        </View>
+    )
 }
 
-const DetailHeader: React.FC<DetailHeaderProps> = ({ event }) => {
-  return (
-    <View style={styles.container}>
-      {/* Channel Name Tag */}
-      {event.channel && (
-        <View style={styles.channelTag}>
-          <Text style={styles.channelText}>{event.channel.name}</Text>
-        </View>
-      )}
-
-      {/* Activity Title */}
-      <Text style={styles.activityTitle}>{event.name}</Text>
-
-      {/* Publisher Information */}
-      <View style={styles.publisherRow}>
-        <Image
-          source={{ uri: secureUrl(event.creator?.avatar) }}
-          style={styles.avatar}
-        />
-        <View style={styles.publisherInfo}>
-          <Text style={styles.username}>{event.creator?.username || 'Unknown'}</Text>
-          <Text style={styles.publishTime}>{formatTimeAgo(event.create_time)}</Text>
-        </View>
-      </View>
-    </View>
-  );
-};
-
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: 'white',
-
-  },
-  channelTag: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#D3C1E5',
-    marginBottom: 12,
-  },
-  channelText: {
-    fontSize: 12,
-    color: '#8C6AAE',
-    fontWeight: '500',
-  },
-  activityTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
-    lineHeight: 28,
-  },
-  publisherRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 12,
-  },
-  publisherInfo: {
-    flex: 1,
+    container: {
+        padding: 16,
+        backgroundColor: 'white',
+    },
+    channelContainer:{
+      borderColor: '#D3C1E5',
+      borderWidth:1,
+      padding:5,
+      paddingLeft:10,
+      paddingRight:10,
+      borderRadius:12,
+      alignSelf: 'flex-start',
+    },
+    channel: {
+        fontSize: 12,
+        fontWeight: '400',
+        color: '#8560A9',
+    },
+    userInfo:{
+      display: 'flex',
+      flexDirection: 'row',
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: '600',
+        marginBottom:24,
+        marginTop:12,
+    },
+    avatar: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      marginRight: 10,
   },
   username: {
     fontSize: 14,
+    fontWeight: '400',
     color: '#67616D',
     marginBottom: 4,
   },
-  publishTime: {
+  time: {
     fontSize: 12,
     color: '#BABABA',
   },
 });
 
 export default DetailHeader;
-

@@ -36,7 +36,7 @@ export async function login(username: string, password: string): Promise<LoginRe
       
       
       if (token) {
-        console.log(`🎫 Token: ${token.substring}...`);
+        console.log(`🎫 Token: ${token}`);
         
         // 1. 保存 token 到 storage
         const saveSuccess = await Storage.setToken(token);
@@ -63,7 +63,7 @@ export async function login(username: string, password: string): Promise<LoginRe
             avatar: userData.avatar,
           };
           
-          // 3. 存储到 zustand store
+          // 3. 将用户信息存储到 zustand store
           useUserStore.getState().setUser(user);
           console.log('✅ 用户信息已保存到 store');
         }

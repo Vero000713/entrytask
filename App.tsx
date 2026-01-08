@@ -26,19 +26,20 @@ import api from './src/services/basic';
 const App = () => {
   // 首次进入 app 时，从 storage 读取 token 并设置到 api 实例
   useEffect(() => {
-    const initToken = async () => {
-      try {
-        const token = await Storage.getToken();
-        if (token) {
-          api.setToken(token);
-          console.log('✅ 从 storage 恢复 token 到 api 实例');
-        }
-      } catch (error) {
-        console.error('❌ 初始化 token 失败:', error);
-      }
-    };
+    Storage.removeToken(); 
+    // const initToken = async () => {
+    //   try {
+    //     const token = await Storage.getToken();
+    //     if (token) {
+    //       api.setToken(token);
+    //       console.log('✅ 从 storage 恢复 token 到 api 实例');
+    //     }
+    //   } catch (error) {
+    //     console.error('❌ 初始化 token 失败:', error);
+    //   }
+    // };
     
-    initToken();
+    // initToken();
   }, []);
 
   return (

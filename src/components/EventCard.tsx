@@ -1,284 +1,240 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  Alert,
-} from 'react-native';
-import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
-//react native 只支持https图片，所以需要将http转为https
-const secureUrl = (url: string | undefined): string => {
-  if (!url) return '';
-  // 如果已经是 https 就直接返回
-  if (url.startsWith('https://')) return url;
-  // 将 http 转为 https
-  return url.replace('http://', 'https://');
-};
+import { StackNavigationProp } from '@react-navigation/stack';
+import { View, Image, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Divider } from '@rneui/themed';
+import storage from '../utils/storage';
+import { formatDateTime } from '../utils/formats';
+import { RootStackParamList } from '../navigation';
+
 
 interface EventCardProps {
-  item: {
-    id: string;
-    username: string;
-    channel: string;
-    title: string;
-    dateRange: string;
-    beginTime?: string; // 活动开始时间
-    description: string;
-    isGoing: boolean;
-    goingCount: number;
-    likeCount: number;
-    isLiked: boolean;
-    avatarUrl?: string;
-    location?: string;
-    locationDetail?: string;
-    images?: string[];
-  };
-  onGoingPress: (item: any) => void;
-  onLikePress: (item: any) => void;
+    item: {
+        id: string,
+    title: string,
+    username: string,
+    userAvatar?: string,
+    channel: string,
+    beginTime: string,
+    endTime: string,
+    description: string,
+    images: string,
+    likes_count: number,
+    goings_count: number,
+    me_likes: boolean,
+    me_going: boolean},
+    onGoingPress: ()=>void
+    onLikePress: ()=>void
 }
 
-const EventCard: React.FC<EventCardProps> = ({ item, onGoingPress, onLikePress }) => {
-  const navigation = useNavigation<any>();
-  const onEventCardPress = (item: any) => {
-    navigation.navigate('EventDetail', { eventId: item.id });
-  };
-  const showExpiredToast = () => {
-    Toast.show({
-      type: 'error', // 或 'info'
-      text1: 'Event Expired',
-      text2: 'This event has already ended',
-      position: 'bottom',
-      visibilityTime: 3000,
-      autoHide: true,
-      bottomOffset: 80,
-    });
-  };
-  // 判断活动是否已过期（开始时间在当前时间之前）
-  const isEventExpired = (): boolean => {
-    if (!item.beginTime) return false;
-    const beginTime = new Date(item.beginTime);
-    const now = new Date();
-    return beginTime < now;
-  };
-  
-  // 处理 going 按钮点击
-  const handleGoingPress = () => {
-    // 如果活动已过期，显示提示并返回
-    if (isEventExpired()) {
-      showExpiredToast()
-      return;
+
+
+const EventCard = ({item,onGoingPress,onLikePress}:EventCardProps) => {
+    
+    const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+    const onCardPress=()=>{
+      navigation.navigate('EventDetail', { eventId: item.id });
     }
-    // 否则正常处理
-    onGoingPress(item);
-  };
-  return (
-    <TouchableOpacity onPress={() => onEventCardPress(item)}>
-    <View style={styles.cardItem}>
-      {/* 用户信息行 */}
-      <View style={styles.userRow}>
-        <Image
-          source={{ uri: secureUrl(item.avatarUrl) }}
-          style={styles.avatar}
-        />
-        <View style={styles.userInfo}>
-          <Text style={styles.username}>{item.username}</Text>
-        </View>
-        <Text style={styles.channelName}>{item.channel}</Text>
-      </View>
+    return (
+        <TouchableOpacity style={styles.cardContainer} onPress={onCardPress}>
+            {/* 用户信息 & 频道信息 */}
+            <View style={styles.cardHeader}>
 
-      {/* 活动标题和时间行 */}
-      <View style={styles.titleTimeContainer}>
-        <View style={styles.titleTimeContent}>
-          {/* 活动标题 */}
-          <Text style={styles.activityTitle}>{item.title}</Text>
+                <View style={styles.userInfo}>
+                    <Image style={styles.avatar} source={{ uri: item.userAvatar || '' }}></Image>
+                    <Text style={styles.username}>{item.username}</Text>
+                </View>
 
-          {/* 时间行 */}
-          <View style={styles.timeRow}>
-            <Image
-              source={require('../assets/icons/time.png')}
-              style={styles.smallIcon}
-            />
-            <Text style={styles.timeText}>{item.dateRange}</Text>
-          </View>
-        </View>
-        {/* 第一张图片（如果存在） */}
-        {item.images && item.images.length > 0 && (
-          <Image
-            source={{ uri: secureUrl(item.images[0]) }}
-            style={styles.firstImage}
-          />
-        )}
-      </View>
+                <View style={styles.channel}>
+                    <Text style={styles.channelText}>{item.channel}</Text>
+                </View>
+            </View>
+            <View style={styles.cardContentContainer}>
 
-      {/* 描述 */}
-      <View style={styles.descriptionContainer}>
-        <Text style={styles.descriptionText} numberOfLines={3}>
-          {item.description}
-        </Text>
-      </View>
+                <View style={styles.cardContentLeft}>
 
-      {/* 操作按钮行 */}
-      <View style={styles.actionRow}>
-        <TouchableOpacity
-          style={[styles.goingButton, item.isGoing && styles.goingButtonActive]}
-          onPress={handleGoingPress}
-        >
-          <Image
-            source={
-              item.isGoing
-                ? require('../assets/icons/fill_check.png')
-                : require('../assets/icons/check.png')
-            }
-            style={styles.smallIcon}
-          />
-          <Text style={item.isGoing ? styles.goingButtonTextActive : styles.goingButtonText}>
-            {item.isGoing ? 'I am going!' : `${item.goingCount} Going`}
-          </Text>
+                    {/* 活动标题 */}
+                    <View >
+                        <Text style={styles.cardTitle}>{item.title}</Text>
+                    </View>
+                    {/* 活动时间 */}
+                    <View style={styles.cardTimeContainer}>
+                        <Image source={require('../assets/icons/time.png')} style={styles.timeIcon}></Image>
+                        <Text style={styles.cardTime}>{formatDateTime(item.beginTime)}-{formatDateTime(item.endTime)}</Text>
+                    </View>
+
+
+                    {/* 活动描述 */}
+                    <View style={styles.cardDescription}>
+                        <Text style={styles.cardDescriptionText}
+                        numberOfLines={4}
+                        ellipsizeMode="tail"
+                        >{item.description}</Text>
+
+                    </View>
+                    <View style={styles.cardAction}>
+
+                        <TouchableOpacity style={styles.actionButton}
+                        onPress={onGoingPress}>
+                            <Image source={item.me_going ? require('../assets/icons/fill_check.png') : require('../assets/icons/check.png')} style={styles.actionIcon}></Image>
+                            <Text style={item.me_going ? styles.actionTextActive : styles.actionText}>
+                                {item.me_going ? 'I am going!' : `${item.goings_count} Going`}
+                            </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.actionButton}
+                        onPress={onLikePress}>
+                            <Image source={item.me_likes ? require('../assets/icons/fill_heart.png') : require('../assets/icons/heart.png')} style={styles.actionIcon}></Image>
+                            <Text style={item.me_likes ? styles.actionTextActive : styles.actionText}>
+                                {item.me_likes ? 'I like it' : `${item.likes_count} Likes`}
+                            </Text>
+                        </TouchableOpacity>
+
+                    </View>
+                </View>
+                {/* 活动图片   */}
+                {item.images && item.images.length > 0 && (
+                    <View style={styles.cardContentRight}>
+                        <Image source={{ uri: item.images[0] }} style={styles.eventImage} alt="event image"></Image>
+                    </View>)}
+            </View>
+          <Divider style={styles.divider} />
+
         </TouchableOpacity>
+    )
 
-        <TouchableOpacity
-          style={styles.likeButton}
-          onPress={() => onLikePress(item)}
-        >
-          <Image
-            source={
-              item.isLiked
-                ? require('../assets/icons/fill_heart.png')
-                : require('../assets/icons/heart.png')
-            }
-            style={styles.smallIcon}
-          />
-          <Text style={item.isLiked ? styles.likeCountActive : styles.likeCount}>
-            {item.isLiked ? 'I like it' : `${item.likeCount} Likes`}
-          </Text>
-          <Text>{item.isLiked}</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-    </TouchableOpacity>
-  );
-};
+}
 
 const styles = StyleSheet.create({
-  cardItem: {
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E8E8E8",
-  },
-  userRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  avatar: {
-    marginRight: 12,
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-  },
-  userInfo: {
-    flex: 1,
-  },
-  username: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#333',
-  },
-  channelName: {
-    paddingRight: 10,
-    paddingLeft: 10,
-    height: 20,
-    lineHeight: 20,
-    fontSize: 12,
-    color: '#8C6AAE',
-    marginTop: 2,
-    borderRadius: 20,
-    borderColor: "#D3C1E5",
-    borderWidth: 1,
-  },
-  titleTimeContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  titleTimeContent: {
-    flex: 1,
-    marginRight: 12,
-  },
-  activityTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
-    lineHeight: 24,
-  },
-  timeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  firstImage: {
-    width: 64,
-    height: 64,
-    borderRadius: 8,
-  },
-  smallIcon: {
-    width: 12,
-    height: 12,
-    marginRight: 8,
-  },
-  timeText: {
-    fontSize: 12,
-    color: '#8560A9',
-  },
-  descriptionContainer: {
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  descriptionText: {
-    fontSize: 14,
-    color: '#555',
-    lineHeight: 20,
-  },
-  actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  goingButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  goingButtonActive: {
-    // Active state styling if needed
-  },
-  goingButtonText: {
-    fontSize: 12,
-    color: "#AC8EC9",
-  },
-  goingButtonTextActive: {
-    fontSize: 12,
-    color: 'black'
-  },
-  likeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  likeCount: {
-    fontSize: 12,
-    color: "#AC8EC9",
-  },
-  likeCountActive: {
-    color: 'black',
-    fontSize: 12,
-  },
+    cardContainer: {
+        padding: 18,
+        paddingBottom: 0,
+
+    },
+    divider: {
+        marginVertical: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: "#E8E8E8",
+        marginBottom:0,
+    },
+    userInfo: {
+        display: 'flex',
+        flexDirection: 'row',
+    },
+    username: {
+        color: "#67616D",
+        fontWeight: '600',
+    },
+    avatar: {
+        width: 20,
+        height: 20,
+        borderRadius: 10,
+        marginRight: 10,
+
+    },
+    channel: {
+        color: "#8560A9",
+        fontSize: 12,
+        borderColor: "#D3C1E5",
+        borderRadius: 10,
+        alignItems:'center',
+        borderWidth: 1,
+        height:20,
+        paddingHorizontal:10,
+     
+
+    },
+    channelText: {
+        fontSize: 12,
+        lineHeight:20,
+        color: "#8560A9",
+        
+    },
+    cardHeader: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    cardTitle: {
+        fontSize: 18,
+        fontWeight: '400',
+        color: "#453257",
+        marginBottom: 10,
+    },
+    cardTimeContainer: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    titleImageContainer: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingTop: 10
+    },
+    timeIcon: {
+        width: 12,
+        height: 12,
+        marginRight: 5,
+    },
+    cardTime: {
+        color: '#8560A9',
+        fontSize: 12,
+    },
+    cardContentLeft: {
+        flex: 1,
+    },
+    cardContentRight: {
+        width: 64,
+        height: 64,
+    },
+    eventImage: {
+        width: 64,
+        height: 64,
+
+    },
+    cardContentContainer: {
+        marginTop: 12,
+        display: 'flex',
+        flexDirection: 'row',
+
+    },
+    cardDescription: {
+        marginTop: 12,
+      
+    },
+    cardDescriptionText: {
+        fontSize: 14,
+        color: "#67616D"
+    },
+    cardAction: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 12,
+
+    },
+    actionButton: {
+        display: 'flex',
+        flexDirection: "row",
+        marginRight: 30,
+        alignItems: 'center',
+    },
+    actionIcon: {
+        width: 12,
+        height: 12,
+        marginRight: 5,
+    },
+    actionTextActive: {
+        fontSize: 12,
+        color: "black",
+    },
+    actionText: {
+        fontSize: 12,
+        color: "#AC8EC9",
+    },
+
 });
 
 export default EventCard;
+
 

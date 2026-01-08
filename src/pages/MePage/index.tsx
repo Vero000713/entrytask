@@ -4,10 +4,9 @@ import { TabView } from '@rneui/themed';
 import Header from '../../components/Header';
 import ProfileCard from './components/ProfileCard';
 import ProfileTabs from './components/ProfileTabs';
-import EventList from '../../components/EventList';
 import { getUserInfo } from '../../services/user';
 import { fetchUserEvents } from '../../services/me';
-import { transformEventData } from '../../components/EventList';
+
 
 const MePage = () => {
     const [index, setIndex] = useState(0);
@@ -66,8 +65,8 @@ const MePage = () => {
                 if (result.success) {
                     // 如果成功，即使没有 events 也设置为空数组，不显示错误
                     if (result.data?.events) {
-                        const transformedData = transformEventData(result.data.events);
-                        setState(transformedData);
+                        // const transformedData = transformEventData(result.data.events);
+                        // setState(transformedData);
                     } else {
                         // 成功但没有 events，设置为空数组
                         setState([]);
@@ -311,7 +310,7 @@ const MePage = () => {
                 pastCount={pastEvents.length}
             />
             <TabView value={index} onChange={setIndex} animationType="spring">
-                <TabView.Item style={styles.tabViewItem}>
+                {/* <TabView.Item style={styles.tabViewItem}>
                     <EventList 
                         events={likedEvents} 
                         loading={loading[0]} 
@@ -339,7 +338,7 @@ const MePage = () => {
                         onLikeStatusChange={handleLikeStatusChange}
                         onGoingStatusChange={handleGoingStatusChange}
                     />
-                </TabView.Item>
+                </TabView.Item> */}
             </TabView>
         </SafeAreaView>
     );

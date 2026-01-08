@@ -63,7 +63,7 @@ const AppNavigator: React.FC = () => {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
-          headerBackTitleVisible: false, // iOS 隐藏返回按钮文字
+          headerBackTitle: 'Back', // iOS 隐藏返回按钮文字
         }}
       >
         {/* 登录页 - 隐藏导航栏 */}
