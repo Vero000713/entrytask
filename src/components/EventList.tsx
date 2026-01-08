@@ -1,72 +1,64 @@
-import {View, Text,StyleSheet,ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import EventCard from './EventCard';
-import {secureUrl} from '../utils/formats';
-import { joinEvent ,fetchEvents,leaveEvent,unlikeEvent,likeEvent} from '../services/eventList';
-import { useEffect ,useState} from 'react';
+import { secureUrl, transformEventData } from '../utils/formats';
+import { joinEvent, fetchEvents, leaveEvent, unlikeEvent, likeEvent } from '../services/eventList';
+import { useEffect, useState } from 'react';
 import { FlatList } from 'react-native';
 import ErrorCard from './ErrorCard';
 
+interface EventListProps {
+    eventsType: 'all' | 'past' | 'liked' | 'going';
+}
 
-const EventList=({eventsList}:{eventsList:any[]})=>{
+
+const EventList = ({ eventsType }: EventListProps) => {
     // 事件列表
-    const [Activities,setActivities]=useState<any[]>(eventsList);
-    
-    // 异步请求到数据再传进来，不然是初始化的空数组
-    useEffect(()=>{
-        setActivities(eventsList);
-    },[eventsList]);
-    
-    const handleRetryPress=()=>{
+    const [Activities, setActivities] = useState<any[]>();
+
+
+    // 根据事件类型请求事件列表
+    useEffect(() => {
+        if (eventsType === 'all') {
+            fetchEvents().then((res) => {
+                if (res.success && res.data?.events) {
+                    // 转换数据格式，将 channel 对象转换为字符串
+                    const transformedEvents = transformEventData(res.data.events);
+                    setActivities(transformedEvents);
+                }
+            }).catch((err) => {
+                console.log('fetchEvents error', err);
+            })
+        }
+    }, []);
+
+    const handleRetryPress = () => {
         console.log('handleRetryPress');
     }
 
-    // 处理参与按钮
-    const handleGoingPress=(eventId:string,me_going:boolean)=>{
-        // 根据参与状态决定调用的api函数
-        if(me_going){
-            leaveEvent(eventId).then((res)=>{
-               setActivities((prevActivities:any[])=>prevActivities.map(event=>event.id==eventId?{...event,me_going:false}:event))
-            }).catch((err)=>{
-                console.log('handleLeaveEvent error',err);
-            })
-        }else{
-            joinEvent(eventId).then((res)=>{
-                setActivities((prevActivities:any[])=>prevActivities.map(event=>event.id==eventId?{...event,me_going:true}:event))
-            }).catch((err)=>{
-                console.log('handleJoinEvent error',err);
-            })
-        }
-    }
-    // 处理点赞按钮
-    const handleLikePress=(eventId:string,me_likes:boolean)=>{
-        if(me_likes){
-            unlikeEvent(eventId).then((res)=>{
-                setActivities((prevActivities:any[])=>prevActivities.map(event=>event.id==eventId?{...event,me_likes:false}:event))
-            }).catch((err)=>{
-                console.log('handleUnlikeEvent error',err);
-            })
-        }else{
-            likeEvent(eventId).then((res)=>{
-                setActivities((prevActivities:any[])=>prevActivities.map(event=>event.id==eventId?{...event,me_likes:true}:event))
-            }).catch((err)=>{
-                console.log('handleLikeEvent error',err);
-            })
-        }
-    }
 
-    return(
-        Activities.length > 0 ? (   
-        <FlatList
-        data={Activities}
-        renderItem={({item})=><EventCard item={item} onGoingPress={() => handleGoingPress(item.id,item.me_going)} onLikePress={() => handleLikePress(item.id,item.me_likes)}/>}
-        />
-    ) : (
-        <ErrorCard errorType="noActivity" onRetryPress={handleRetryPress} />
+
+    return (
+        <View>
+            {Activities && Activities.length > 0 ? (
+                <FlatList
+                    data={Activities}
+                    renderItem={({ item }) => (
+                        <EventCard 
+                            item={item} 
+                     
+                        />
+                    )}
+                    keyExtractor={(item) => item.id.toString()}
+                />
+            ) : (
+                <ErrorCard 
+                    errorType="noActivity" 
+                    onRetryPress={handleRetryPress} 
+                />
+            )}
+        </View>
     )
-  
     
-   
-    )
 }
 
 const styles = StyleSheet.create({

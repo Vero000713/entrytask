@@ -5,8 +5,8 @@ import { Divider } from '@rneui/themed';
 import storage from '../utils/storage';
 import { formatDateTime } from '../utils/formats';
 import { RootStackParamList } from '../navigation';
-
-
+import { joinEvent, leaveEvent, unlikeEvent, likeEvent } from '../services/eventList';
+import { useState } from 'react';
 interface EventCardProps {
     item: {
         id: string,
@@ -22,18 +22,64 @@ interface EventCardProps {
     goings_count: number,
     me_likes: boolean,
     me_going: boolean},
-    onGoingPress: ()=>void
-    onLikePress: ()=>void
+
 }
 
 
 
-const EventCard = ({item,onGoingPress,onLikePress}:EventCardProps) => {
-    
+const EventCard = ({item}:EventCardProps) => {
+    const [me_likes, setMeLikes] = useState(item.me_likes);
+    const [me_going, setMeGoing] = useState(item.me_going);
+
     const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
     const onCardPress=()=>{
       navigation.navigate('EventDetail', { eventId: item.id });
     }
+   
+    // 参与事件
+    const onGoingPress=()=>{
+        if(me_going){
+            leaveEvent(item.id).then((res)=>{
+                setMeGoing(false);
+                console.log('leaveEvent success',res);
+            }).catch((err)=>{
+                console.log('leaveEvent error',err);
+            })
+        }else{
+            joinEvent(item.id).then((res)=>{
+                setMeGoing(true);
+                console.log('joinEvent success',res);
+            }).catch((err)=>{
+                console.log('joinEvent error',err);
+            })
+        }
+    }
+
+
+
+    // 点赞事件
+    const onLikePress=()=>{
+       
+        if(me_likes){
+            unlikeEvent(item.id).then((res)=>{
+                setMeLikes(false);
+                console.log('unlikeEvent success',res);
+            }).catch((err)=>{
+                console.log('unlikeEvent error',err);
+            })
+        }else{
+            likeEvent(item.id).then((res)=>{
+                setMeLikes(true);
+                console.log('likeEvent success',res);
+            }).catch((err)=>{
+                console.log('likeEvent error',err);
+            })
+        }
+    }
+
+
+
+
     return (
         <TouchableOpacity style={styles.cardContainer} onPress={onCardPress}>
             {/* 用户信息 & 频道信息 */}
@@ -75,16 +121,16 @@ const EventCard = ({item,onGoingPress,onLikePress}:EventCardProps) => {
 
                         <TouchableOpacity style={styles.actionButton}
                         onPress={onGoingPress}>
-                            <Image source={item.me_going ? require('../assets/icons/fill_check.png') : require('../assets/icons/check.png')} style={styles.actionIcon}></Image>
-                            <Text style={item.me_going ? styles.actionTextActive : styles.actionText}>
-                                {item.me_going ? 'I am going!' : `${item.goings_count} Going`}
+                            <Image source={me_going? require('../assets/icons/fill_check.png') : require('../assets/icons/check.png')} style={styles.actionIcon}></Image>
+                            <Text style={me_going? styles.actionTextActive : styles.actionText}>
+                                {me_going? 'I am going!' : `${item.goings_count} Going`}
                             </Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.actionButton}
                         onPress={onLikePress}>
-                            <Image source={item.me_likes ? require('../assets/icons/fill_heart.png') : require('../assets/icons/heart.png')} style={styles.actionIcon}></Image>
-                            <Text style={item.me_likes ? styles.actionTextActive : styles.actionText}>
-                                {item.me_likes ? 'I like it' : `${item.likes_count} Likes`}
+                            <Image source={me_likes ? require('../assets/icons/fill_heart.png') : require('../assets/icons/heart.png')} style={styles.actionIcon}></Image>
+                            <Text style={me_likes? styles.actionTextActive : styles.actionText}>
+                                {me_likes? 'I like it' : `${item.likes_count} Likes`}
                             </Text>
                         </TouchableOpacity>
 

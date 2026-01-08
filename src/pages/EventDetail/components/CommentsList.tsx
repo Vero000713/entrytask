@@ -1,30 +1,46 @@
-import { View, Text , StyleSheet} from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { useEffect, useState } from 'react';
 import { fetchEventComments } from '../../../services/eventDetail';
+import { secureUrl } from '../../../utils/formats';
 interface CommentsListProps {
     eventId: number;
 }
 
-const CommentsList=({eventId}:CommentsListProps)=>{
-    const [comments,setComments]=useState<any[]>([]);
-    useEffect(()=>{
-        if(eventId){
-            fetchEventComments(eventId).then(res=>{
+const CommentsList = ({ eventId }: CommentsListProps) => {
+    const [comments, setComments] = useState<any[]>([]);
+    useEffect(() => {
+        if (eventId) {
+            fetchEventComments(eventId).then(res => {
                 setComments(res.data.comments);
                 console.log(res.data.comments);
-                console.log('comments',comments);
-            }).catch(err=>{
+                console.log('comments', comments);
+            }).catch(err => {
                 console.log(err);
             });
         }
-    },[eventId]);
+    }, [eventId]);
     return (
         <View>
-            <Text>CommentsList</Text>
-            {comments.map((comment,index)=>(
+            {comments.map((comment, index) => (
                 <View key={index} style={styles.commentContainer}>
-                    <View style={styles.commentAvatar}>111</View>
-                    <View style={styles.commentContent}>222</View>
+                    <View style={styles.commentAvatar}>
+                        <Image source={{ uri: secureUrl(comment.user.avatar) }} style={styles.commentAvatarImage} />
+                    </View>
+                    <View style={styles.commentContent}>
+                        <View style={styles.commentHeader}>
+                            <Text style={styles.commentUsername}>{comment.user.username}
+                            
+                            </Text>
+                            <Text style={styles.commentTime}>{comment.create_time}</Text>
+                            <View style={styles.replyButton}>
+                                <Image source={require('../../../assets/icons/reply.png')} style={styles.replyButtonImage} />
+                            </View>
+                        </View>
+                        <View>
+                            <Text style={styles.commentContentText}>{comment.comment}</Text>
+                        </View>
+                    </View>
+
                 </View>
             ))}
         </View>
@@ -33,21 +49,57 @@ const CommentsList=({eventId}:CommentsListProps)=>{
 
 const styles = StyleSheet.create({
     container: {
-       
+
         backgroundColor: 'white',
     },
     commentContainer: {
         display: 'flex',
         flexDirection: 'row',
-        alignItems: 'center',
+        padding: 16,
     },
     commentAvatar: {
         width: 32,
         height: 32,
         borderRadius: 16,
+        borderWidth: 1,
+        borderColor: '#E8E8E8',
+        marginRight: 16,
+    },
+    commentAvatarImage: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+    },
+    commentHeader: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 4,
+ 
+    },
+    commentUsername: {
+        fontSize: 12,
+        color: '#8560A9',
+       
+    },
+    commentTime: {
+        fontSize: 10,
+        color: '#BABABA',
+        marginLeft: 16,
     },
     commentContent: {
         flex: 1,
+    },
+    commentContentText: {
+        fontSize: 14,
+        color: '#67616D',
+    },
+    replyButton: {
+        marginLeft: 'auto', 
+    },
+    replyButtonImage: {
+        width: 16,
+        height: 14
     },
 });
 

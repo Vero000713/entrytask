@@ -27,7 +27,7 @@ const EventListPage = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Header />
-        <EventList eventsList={eventsList} />
+        <EventList eventsType="all" />
       
   
     </SafeAreaView>
