@@ -12,14 +12,14 @@ const ProfileCard: React.FC<any> = () => {
         source={user?.avatar ? { uri: user.avatar } : require('../../../assets/icons/default.png')} 
         style={styles.profileImage} 
       />
-      <Text style={styles.profileUsername}>{user.username}</Text>
+      <Text style={styles.profileUsername}>{user?.username}</Text>
       <View style={styles.profileEmailContainer}>
         <Image
           source={require('../../../assets/icons/email.png')}
           style={styles.smallIcon}
         />
         <Text style={styles.profileEmail}>
-          {user.email}
+          {user?.email}
         </Text>
       </View>
     </View>

@@ -52,7 +52,8 @@ const AppNavigator: React.FC = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator 
+      <Stack.Navigator
+      
         initialRouteName={initialRouteName as 'Login' | 'EventList'}
         screenOptions={{
           // 全局导航栏样式

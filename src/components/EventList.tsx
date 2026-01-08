@@ -4,7 +4,7 @@ import {secureUrl} from '../utils/formats';
 import { joinEvent ,fetchEvents,leaveEvent,unlikeEvent,likeEvent} from '../services/eventList';
 import { useEffect ,useState} from 'react';
 import { FlatList } from 'react-native';
-
+import ErrorCard from './ErrorCard';
 
 
 const EventList=({eventsList}:{eventsList:any[]})=>{
@@ -16,6 +16,9 @@ const EventList=({eventsList}:{eventsList:any[]})=>{
         setActivities(eventsList);
     },[eventsList]);
     
+    const handleRetryPress=()=>{
+        console.log('handleRetryPress');
+    }
 
     // 处理参与按钮
     const handleGoingPress=(eventId:string,me_going:boolean)=>{
@@ -52,11 +55,16 @@ const EventList=({eventsList}:{eventsList:any[]})=>{
     }
 
     return(
-    <FlatList
-    data={Activities}
-    renderItem={({item})=><EventCard item={item} onGoingPress={() => handleGoingPress(item.id,item.me_going)} onLikePress={() => handleLikePress(item.id,item.me_likes)}/>}
-    />
-        
+        Activities.length > 0 ? (   
+        <FlatList
+        data={Activities}
+        renderItem={({item})=><EventCard item={item} onGoingPress={() => handleGoingPress(item.id,item.me_going)} onLikePress={() => handleLikePress(item.id,item.me_likes)}/>}
+        />
+    ) : (
+        <ErrorCard errorType="noActivity" onRetryPress={handleRetryPress} />
+    )
+  
+    
    
     )
 }

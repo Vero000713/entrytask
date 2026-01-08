@@ -7,14 +7,17 @@ import  EventCard from '../../components/EventCard';
 import EventList from '../../components/EventList';
 import { fetchEvents } from '../../services/eventList';
 import { transformEventData } from '../../utils/formats';
+import ErrorCard from '../../components/ErrorCard';
 const EventListPage = () => {
   // 事件列表
   const [eventsList,setEventsList]=useState<any[]>([]);
    // 请求事件列表数据
+
    useEffect(()=>{      
     fetchEvents({limit:10}).then((res)=>{
         if(res.success&&res.data?.events){
-            setEventsList(transformEventData(res.data.events));
+            // setEventsList(transformEventData(res.data.events));
+            setEventsList([]);
         }
     }).catch((err)=>{
         console.log('fetchEvents error',err);
@@ -24,8 +27,9 @@ const EventListPage = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Header />
-      <EventList eventsList={eventsList} />
-     
+        <EventList eventsList={eventsList} />
+      
+  
     </SafeAreaView>
   );
 };

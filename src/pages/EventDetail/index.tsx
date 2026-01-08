@@ -14,7 +14,7 @@ import { Divider } from '@rneui/themed';
 import WhenWhere from './components/WhenWhere';
 import { WhenWhereProps } from './components/WhenWhere';
 import RelativeUsers from './components/RelativeUsers';
-
+import CommentsList from './components/CommentsList';
 
 interface EventDetailData {
     id?:number;
@@ -54,7 +54,11 @@ const EventDetail = () => {
                         location_detail:res.data.event.location_detail,
                     });
                 }
-            }); //TODO catch error
+                
+            }).catch(err=>{
+                console.log(err);
+            });
+            
         }
       
     },[eventId]);
@@ -73,6 +77,9 @@ const EventDetail = () => {
             {whenWhereData?<WhenWhere data={whenWhereData}/>:null}
 
             <RelativeUsers  eventId={eventDetail?.id as number}   />
+
+            {/* 评论列表 */}
+            <CommentsList eventId={eventDetail?.id as number} />
             </ScrollView>
         </SafeAreaView>
     )
@@ -90,6 +97,7 @@ const styles = StyleSheet.create({
         width: '95%',
         alignSelf: 'center',
     },
+
 });
 
 export default EventDetail;
