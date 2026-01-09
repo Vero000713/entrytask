@@ -36,7 +36,12 @@ const EventDetail = () => {
     const [ifComment,setIfComment]=useState(false);
     const [replyUsername,setReplyUsername]=useState('');
     const [comment,setComment]=useState(`@${replyUsername} `);
-    const toggleComment = () => {
+    const [sendCommentSuccess,setSendCommentSuccess]=useState(false);
+    const toggleComment = (isSendComment: boolean) => {
+        if(comment!==''&& isSendComment){
+            setSendCommentSuccess(true)
+            console.log("commentsList需要更新!!")
+        }
         setIfComment(!ifComment);
         setComment('');
         console.log('ifComment',ifComment);
@@ -100,9 +105,9 @@ const EventDetail = () => {
             <RelativeUsers  eventId={eventDetail?.id as number}   />
 
             {/* 评论列表 */}
-            <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} />
+            <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} sendCommentSuccess={sendCommentSuccess} setSendCommentSuccess={setSendCommentSuccess} />
             </ScrollView>
-            <ActionBar ifComment={ifComment}  replyUsername={replyUsername}  comment={comment} setComment={setComment} onToggleComment={toggleComment}  />
+            <ActionBar ifComment={ifComment}  eventId={eventDetail?.id as number} replyUsername={replyUsername}  comment={comment} setComment={setComment} onToggleComment={toggleComment}  />
         </SafeAreaView>
     )
 }

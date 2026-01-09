@@ -1,25 +1,37 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity ,TextInput} from 'react-native';
 import { useState } from 'react';
-const ActionBar = ({ifComment,replyUsername,comment,setComment,onToggleComment}:{ifComment:boolean,replyUsername:string,comment:string,setComment: (text: string) => void,onToggleComment: () => void}) => {
+import { postEventComment } from '../../../services/eventDetail';
+const ActionBar = ({ifComment,eventId,replyUsername,comment,setComment,onToggleComment}:{ifComment:boolean,eventId:number,replyUsername:string,comment:string,setComment: (text: string) => void,onToggleComment: (isSendComment: boolean) => void}) => {
 
+    const sendComment = (comment: string) => {
+        console.log('comment eventId',eventId);
+        console.log('comment comment',comment);
+        postEventComment(eventId,comment).then((res)=>{
+
+            console.log('res',res);
+            onToggleComment(true);
+        }).catch((err)=>{
+            console.log('err',err);
+        })
+    }
     return (
         <View >
             {ifComment ? (
                <View style={styles.container}>
                 <TouchableOpacity style={styles.iconCloseContainer}
-                onPress={onToggleComment}><Image source={require('../../../assets/icons/close.png')} style={styles.closeIcon} /></TouchableOpacity>
+                onPress={()=>{onToggleComment(false)}}><Image source={require('../../../assets/icons/close.png')} style={styles.closeIcon} /></TouchableOpacity>
                 <View style={styles.inputContainer}>
                     <TextInput placeholder="Leave your comment here" style={styles.input} value={comment} onChangeText={setComment} />
                 </View>
-                <View style={styles.sendIconContainer}>
+                <TouchableOpacity style={styles.sendIconContainer} onPress={()=>{sendComment(comment)}}>
                     <Image source={require('../../../assets/icons/send.png')} style={styles.sendIcon} />
-                </View>
+                </TouchableOpacity>
                </View>
             
             ) : (
                 (<View style={styles.container}>
                     <TouchableOpacity style={styles.iconContainer}
-                    onPress={onToggleComment}><Image source={require('../../../assets/icons/comment.png')} style={styles.icon} 
+                    onPress={()=>{onToggleComment(false)}}><Image source={require('../../../assets/icons/comment.png')} style={styles.icon} 
                     
                     /></TouchableOpacity>
                 <TouchableOpacity style={styles.iconContainer}><Image source={require('../../../assets/icons/detail_heart.png')} style={styles.icon} /></TouchableOpacity>

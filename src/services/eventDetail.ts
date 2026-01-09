@@ -146,5 +146,48 @@ async function fetchEventComments(eventId: string | number) {
   }
 }
 
-export { fetchEventDetail, fetchEventParticipants, fetchEventLikes, fetchEventComments };
+/**
+ * 发表评论
+ * POST /entrytask/api/v1/events/{id}/comments
+ * @param eventId 事件id
+ * @param comment 评论内容
+ */
+async function postEventComment(eventId: string | number, comment: string) {
+  try {
+    const result = await api.post(`/events/${eventId}/comments`, {
+      comment: comment
+    });
+    
+    if (result.success && result.data) {
+      return {
+        success: true,
+        data: (result.data as any)?.data,
+        status: result.status,
+        message: '发表成功'
+      };
+    } else {
+      console.log('❌ 发表评论失败:', result.error);
+      return {
+        success: false,
+        error: result.error,
+        status: result.status,
+        message: '发表失败'
+      };
+    }
+  } catch (error: any) {
+    console.error('❌ 发表评论异常:', error);
+    return {
+      success: false,
+      error: error.message,
+      status: 0,
+      message: '网络请求异常'
+    };
+  }
+}
+
+
+
+
+
+export { fetchEventDetail, fetchEventParticipants, fetchEventLikes, fetchEventComments, postEventComment };
 

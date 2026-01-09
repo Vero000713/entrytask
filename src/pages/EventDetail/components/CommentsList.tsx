@@ -6,9 +6,11 @@ import { formatRelativeTime } from '../../../utils/formats';
 interface CommentsListProps {
     eventId: number;
     onReplyPress: (username: string) => void;
+    sendCommentSuccess: boolean;
+    setSendCommentSuccess: (success: boolean) => void;
 }
 
-const CommentsList = ({ eventId,onReplyPress }: CommentsListProps) => {
+const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSuccess }: CommentsListProps) => {
     const [comments, setComments] = useState<any[]>([]);
 
     useEffect(() => {
@@ -20,7 +22,14 @@ const CommentsList = ({ eventId,onReplyPress }: CommentsListProps) => {
                 console.log(err);
             });
         }
-    }, [eventId]);
+        if (sendCommentSuccess) {
+            setSendCommentSuccess(false)
+        }
+
+
+        
+    }, [eventId ,sendCommentSuccess]);
+
     return (
         <View>
             {comments.map((comment, index) => (
@@ -33,7 +42,7 @@ const CommentsList = ({ eventId,onReplyPress }: CommentsListProps) => {
                             <Text style={styles.commentUsername}>{comment.user.username}
                             
                             </Text>
-                            <Text style={styles.commentTime}>{`${formatRelativeTime(comment.create_time as string)} ago`}</Text>
+                            <Text style={styles.commentTime}>{formatRelativeTime(comment.create_time as string)=='Just now'?'Just now':`${formatRelativeTime(comment.create_time as string)} ago`}</Text>
                             <TouchableOpacity style={styles.replyButton}
                             onPress={()=>{onReplyPress(comment.user.username)}}
                             >
