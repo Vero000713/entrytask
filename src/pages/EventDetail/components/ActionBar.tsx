@@ -127,10 +127,12 @@ const styles = StyleSheet.create({
     },
     checkText: {
         fontSize: 14,
+        fontWeight: '600',
         color: "#788C36",
     },
     checkTextActive: {
         fontSize: 14,
+        fontWeight: '600',
         color: "#8560A9",
     },
     closeIcon: {

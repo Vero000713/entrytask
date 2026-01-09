@@ -63,25 +63,37 @@ const EventDetail = () => {
 
     };
 
+    // 获取各个section的offset
     const [sectionOffsets, setSectionOffsets] = useState({
         detail: 0,
         users: 0,
         comments: 0
     });
 
+    // 创建layout handler
+    const createLayoutHandler = (section: 'detail' | 'users' | 'comments') => {
+        return (event: any) => {
+            const y = event.nativeEvent?.layout?.y || 0;
+            setSectionOffsets(prev => ({ ...prev, [section]: y }));
+        };
+    };
+
+
     // 点击tab 滚动到指定位置
     const handleTabChange = (index: number) => {
         const offsets = [sectionOffsets.detail, sectionOffsets.users, sectionOffsets.comments];
         const yPosition = offsets[index];
-        
+
         if (scrollViewRef.current && yPosition !== undefined) {
             console.log(`滚动到位置: ${yPosition}`);
             scrollViewRef.current.scrollTo({
-                y: yPosition -50 ,
+                y: yPosition - 50,
                 animated: true
             });
         }
     };
+
+
 
 
     useEffect(() => {
@@ -129,35 +141,22 @@ const EventDetail = () => {
 
 
                 {/* 图片列表和详情 */}
-                <View   ref={detailSectionRef}
-    onLayout={(event) => {
-        // 直接获取相对于父组件（ScrollView）的位置
-        const y = event.nativeEvent.layout.y;
-        console.log('详情位置:', y);
-        setSectionOffsets(prev => ({ ...prev, detail: y }));
-    }}>
+                <View ref={detailSectionRef}
+                   onLayout={createLayoutHandler('detail')}>
 
                     {eventDetail ? <DetailView images={eventDetail.images || []} description={eventDetail.description || ''} /> : null}
                     <Divider style={styles.divider} />
                     {whenWhereData ? <WhenWhere data={whenWhereData} /> : null}
                 </View>
                 {/* 相关用户 */}
-                <View   ref={usersSectionRef}
-    onLayout={(event) => {
-        const y = event.nativeEvent.layout.y;
-        console.log('用户位置:', y);
-        setSectionOffsets(prev => ({ ...prev, users: y }));
-    }}>
+                <View ref={usersSectionRef}
+                    onLayout={createLayoutHandler('users')}>
                     <RelativeUsers eventId={eventDetail?.id as number} />
                 </View>
 
                 {/* 评论列表 */}
-                <View  ref={commentsSectionRef}
-    onLayout={(event) => {
-        const y = event.nativeEvent.layout.y;
-        console.log('评论位置:', y);
-        setSectionOffsets(prev => ({ ...prev, comments: y }));
-    }}>
+                <View ref={commentsSectionRef}
+                    onLayout={createLayoutHandler('comments')}>
                     <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} sendCommentSuccess={sendCommentSuccess} setSendCommentSuccess={setSendCommentSuccess} />
                 </View>
             </ScrollView>
