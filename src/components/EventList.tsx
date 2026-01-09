@@ -22,7 +22,10 @@ const EventList = ({ eventsType }: EventListProps) => {
     useEffect(() => {
         setIsLoading(true);
         if (eventsType === 'all') {
-            fetchEvents().then((res) => {
+            fetchEvents({
+               
+                limit: 10, 
+            }).then((res) => {
                 if (res.success && res.data?.events) {
                     // 转换数据格式，将 channel 对象转换为字符串
                     const transformedEvents = transformEventData(res.data.events);

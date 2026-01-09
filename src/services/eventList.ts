@@ -47,7 +47,7 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
     queryParams.offset = offset;
   }
   
-  if (limit && limit !== 10) {
+  if (limit) {
     queryParams.limit = limit;
   }
   

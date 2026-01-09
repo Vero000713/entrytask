@@ -1,10 +1,11 @@
 const BASE_URL = 'https://jenkins-app.npt.seabank.io/bank/entrytask/api/v1';
-
+const MY_PC_IP = '10.12.192.36'; 
 interface ApiResponse<T = any> {
   success: boolean;
   status?: number;
   error?: string;
   data?: T;
+
 }
 
 interface RequestOptions {
@@ -30,8 +31,10 @@ class ApiClient {
 
   // 通用请求方法
   async request(endpoint: string, options: RequestOptions = {}): Promise<ApiResponse> {
-    const url = `${this.baseUrl}${endpoint}`;
-    
+    const Real_URL = `${this.baseUrl}${endpoint}`;
+    // const url = `${this.baseUrl}${endpoint}`;
+    const proxyUrl = `https://10.12.192.36:8899/proxy/${Real_URL}`;
+    const url = Real_URL;
     // 直接使用实例的 token
     const requestToken = this.token;
     
@@ -137,7 +140,7 @@ class ApiClient {
       const searchParams = new URLSearchParams(params);
       url += `?${searchParams.toString()}`;
     }
-  
+    console.log('gettttt',url)
     return this.request(url, { method: 'GET' });
   }
 

@@ -32,7 +32,7 @@ const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSu
 
     return (
         <View>
-            {comments.map((comment, index) => (
+            {comments?.map((comment, index) => (
                 <View key={index} style={styles.commentContainer}>
                     <View style={styles.commentAvatar}>
                         <Image source={{ uri: secureUrl(comment.user.avatar) }} style={styles.commentAvatarImage} />
