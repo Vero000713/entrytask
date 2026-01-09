@@ -39,26 +39,27 @@ const EventDetail = () => {
     const [replyUsername,setReplyUsername]=useState('');
     const [comment,setComment]=useState(`@${replyUsername} `);
     const [sendCommentSuccess,setSendCommentSuccess]=useState(false);
+    const [me_likes,setMeLikes]=useState(false);
+    const [me_going,setMeGoing]=useState(false);
     const toggleComment = (isSendComment: boolean) => {
         if(comment!==''&& isSendComment){
             setSendCommentSuccess(true)
-            console.log("commentsList需要更新!!")
+
         }
         setIfComment(!ifComment);
         setComment('');
-        console.log('ifComment',ifComment);
+
     };
 
     const handleTabChange = (index: number) => {
-        console.log('000000000000000')
-        console.log('index11111',index);
+
     };
 
     const handleReplyPress = (username: string) => {
         setIfComment(true);
         setReplyUsername(username);
         setComment(`@${username} `);
-        console.log('replyUsername',replyUsername);
+
     };
 
     useEffect(()=>{
@@ -67,6 +68,9 @@ const EventDetail = () => {
                 
                 if(res.success&&res.data){
                     setEventDetail(res.data.event);
+                    console.log('res.data.event',res.data.event);
+                    setMeLikes(res.data.event.me_likes);
+                    setMeGoing(res.data.event.me_going);
                     setEventDetailHeader({
                 
                         title:res.data.event.name,
@@ -109,9 +113,10 @@ const EventDetail = () => {
             {/* 评论列表 */}
             <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} sendCommentSuccess={sendCommentSuccess} setSendCommentSuccess={setSendCommentSuccess} />
             </ScrollView>
-            <Text>{eventDetail?.me_likes?'true':'false'},{eventDetail?.me_going?'true':'false'}</Text>
+
             <ActionBar ifComment={ifComment}  eventId={eventDetail?.id as number}  
-            me_likes={eventDetail?.me_likes as boolean} me_going={eventDetail?.me_going as boolean}
+            me_likes={me_likes} me_going={me_going}
+            setMeLikes={setMeLikes} setMeGoing={setMeGoing}
             comment={comment} setComment={setComment} onToggleComment={toggleComment}  />
         </SafeAreaView>
     )
