@@ -17,19 +17,35 @@ const EventList = ({ eventsType }: EventListProps) => {
     // 事件列表
     const [Activities, setActivities] = useState<any[]>();
     const [isLoading, setIsLoading] = useState(false);
+    const [hasMore, setHasMore] = useState(false);
 
+    const loadMoreEvents = () => {
+        console.log('loadMoreEvents');
+        fetchEvents({
+            limit: 10,
+            offset: Activities?.length || 0,
+        }).then((res) => {
+            if (res.success && res.data?.events) {
+                const transformedEvents = transformEventData(res.data.events);
+                setActivities([...(Activities || []), ...(transformedEvents || [])]);
+        
+            }
+        });
+    }
     // 根据事件类型请求事件列表
     useEffect(() => {
         setIsLoading(true);
         if (eventsType === 'all') {
-            fetchEvents({
-               
+            fetchEvents({          
                 limit: 10, 
             }).then((res) => {
                 if (res.success && res.data?.events) {
+                    console.log('res.data.events',res.data.hasMore);
                     // 转换数据格式，将 channel 对象转换为字符串
                     const transformedEvents = transformEventData(res.data.events);
                     setActivities(transformedEvents);
+                    // 设置 hasMore 状态
+                    setHasMore(res.data.hasMore || false);
                 }
             }).catch((err) => {
                 console.log('fetchEvents error', err);
@@ -59,7 +75,12 @@ const EventList = ({ eventsType }: EventListProps) => {
                         <EventCard item={item} />
                     )}
                     keyExtractor={(item) => item.id.toString()}
-                />
+                    ListFooterComponent={
+                        <Text style={styles.hasMoreText}>{hasMore ? 'loading...' : 'no more data~'}</Text>
+                    }
+                    onEndReached={loadMoreEvents}
+                    onEndReachedThreshold={0.1} // 距离底部10%时触发
+                /> 
             ) : (
                 // 3: 加载完成但没数据
                 <ErrorCard
@@ -76,6 +97,12 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: 'white',
+    },
+    hasMoreText: {
+        fontSize: 14,
+        color: 'black',
+        textAlign: 'center',
+        padding: 10,
     },
 });
 
