@@ -1,8 +1,10 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity ,TextInput} from 'react-native';
 import { useState } from 'react';
 import { postEventComment } from '../../../services/eventDetail';
-const ActionBar = ({ifComment,eventId,replyUsername,comment,setComment,onToggleComment}:{ifComment:boolean,eventId:number,replyUsername:string,comment:string,setComment: (text: string) => void,onToggleComment: (isSendComment: boolean) => void}) => {
 
+const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_likes,me_going}:{ifComment:boolean,eventId:number,comment:string,setComment: (text: string) => void,onToggleComment: (isSendComment: boolean) => void,me_likes:boolean,me_going:boolean}) => {
+    
+   
     const sendComment = (comment: string) => {
         console.log('comment eventId',eventId);
         console.log('comment comment',comment);
@@ -34,10 +36,12 @@ const ActionBar = ({ifComment,eventId,replyUsername,comment,setComment,onToggleC
                     onPress={()=>{onToggleComment(false)}}><Image source={require('../../../assets/icons/comment.png')} style={styles.icon} 
                     
                     /></TouchableOpacity>
-                <TouchableOpacity style={styles.iconContainer}><Image source={require('../../../assets/icons/detail_heart.png')} style={styles.icon} /></TouchableOpacity>
+                    
+                <TouchableOpacity style={styles.iconContainer}>
+                    {me_likes?<Image source={require('../../../assets/icons/detail_like.png')} style={styles.icon} />:<Image source={require('../../../assets/icons/detail_heart.png')} style={styles.icon} />}</TouchableOpacity>
                 <TouchableOpacity style={[styles.iconContainer, styles.checkContainer]}>
-                    <Image source={require('../../../assets/icons/detail_check.png')} style={styles.iconCheck} />
-                    <Text style={styles.checkText}>Join</Text>
+                    {me_going?<Image source={require('../../../assets/icons/detail_going.png')} style={styles.iconCheck} />:<Image source={require('../../../assets/icons/detail_check.png')} style={styles.iconCheck} />}
+                    <Text style={me_going?styles.checkTextActive:styles.checkText}>{me_going?'I am going':'Join'}</Text>
                     </TouchableOpacity>
                 </View>)
             )}
@@ -84,6 +88,10 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: "#788C36",
     },
+    checkTextActive: {
+        fontSize: 14,
+        color: "#8560A9",
+    },
     closeIcon: {
         width:16,
         height: 16,
@@ -108,7 +116,8 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
         padding:10,
         paddingLeft:20,
-        height:32,
+        height:35,
+        fontSize: 14,
        
         borderRadius: 20,
     },

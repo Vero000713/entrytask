@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
 
     display: 'flex',
     flexDirection: 'row',
-    backgroundColor: 'white',
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E8E8E8',
     borderTopWidth: 1,

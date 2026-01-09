@@ -25,6 +25,8 @@ interface EventDetailData {
     avatar?: string;
     images?: string[];
     description?: string;
+    me_likes?: boolean;
+    me_going?: boolean;
 }
 
 const EventDetail = () => {
@@ -107,7 +109,10 @@ const EventDetail = () => {
             {/* 评论列表 */}
             <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} sendCommentSuccess={sendCommentSuccess} setSendCommentSuccess={setSendCommentSuccess} />
             </ScrollView>
-            <ActionBar ifComment={ifComment}  eventId={eventDetail?.id as number} replyUsername={replyUsername}  comment={comment} setComment={setComment} onToggleComment={toggleComment}  />
+            <Text>{eventDetail?.me_likes?'true':'false'},{eventDetail?.me_going?'true':'false'}</Text>
+            <ActionBar ifComment={ifComment}  eventId={eventDetail?.id as number}  
+            me_likes={eventDetail?.me_likes as boolean} me_going={eventDetail?.me_going as boolean}
+            comment={comment} setComment={setComment} onToggleComment={toggleComment}  />
         </SafeAreaView>
     )
 }
@@ -115,7 +120,7 @@ const EventDetail = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: 'white',
+        backgroundColor: '#FAF9FC',
     },
     divider: {
         marginVertical: 5,
