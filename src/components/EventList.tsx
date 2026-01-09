@@ -18,7 +18,9 @@ const EventList = ({ eventsType }: EventListProps) => {
     const [Activities, setActivities] = useState<any[]>();
     const [isLoading, setIsLoading] = useState(false);
     const [hasMore, setHasMore] = useState(false);
-
+    const [isLoadingError, setIsLoadingError] = useState(false);
+    //设置两个loading
+        // loadmore.isloading 不发请求，catch
     const loadMoreEvents = () => {
         console.log('loadMoreEvents');
         fetchEvents({
@@ -47,8 +49,14 @@ const EventList = ({ eventsType }: EventListProps) => {
                     // 设置 hasMore 状态
                     setHasMore(res.data.hasMore || false);
                 }
+                else{
+                   
+                    setIsLoading(false);
+                }
             }).catch((err) => {
                 console.log('fetchEvents error', err);
+                setIsLoadingError(true);
+                setIsLoading(false);
             })
                 .finally(() => {
                     setIsLoading(false);
@@ -76,7 +84,8 @@ const EventList = ({ eventsType }: EventListProps) => {
                     )}
                     keyExtractor={(item) => item.id.toString()}
                     ListFooterComponent={
-                        <Text style={styles.hasMoreText}>{hasMore ? 'loading...' : 'no more data~'}</Text>
+                        <Text style={styles.hasMoreText}>
+                            {hasMore ? 'loading...' : 'no more data~'}</Text>
                     }
                     onEndReached={loadMoreEvents}
                     onEndReachedThreshold={0.1} // 距离底部10%时触发
@@ -96,11 +105,18 @@ const EventList = ({ eventsType }: EventListProps) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+
         backgroundColor: 'white',
     },
     hasMoreText: {
         fontSize: 14,
         color: 'black',
+        textAlign: 'center',
+        padding: 10,
+    },
+    errorText: {
+        fontSize: 14,
+        color: 'red',
         textAlign: 'center',
         padding: 10,
     },

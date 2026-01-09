@@ -1,18 +1,22 @@
 import { View, Text, StyleSheet, Image ,TouchableOpacity} from 'react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useImperativeHandle, useState } from 'react';
 import { fetchEventComments } from '../../../services/eventDetail';
 import { secureUrl } from '../../../utils/formats';
 import { formatRelativeTime } from '../../../utils/formats';
 interface CommentsListProps {
     eventId: number;
     onReplyPress: (username: string) => void;
-    sendCommentSuccess: boolean;
+    sendCommentSuccess: boolean; //todo is开头
     setSendCommentSuccess: (success: boolean) => void;
 }
 
 const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSuccess }: CommentsListProps) => {
     const [comments, setComments] = useState<any[]>([]);
 
+
+    // useImperativeHandle   Ref
+    //写一个刷新方法
+    
     useEffect(() => {
         if (eventId) {
             fetchEventComments(eventId).then(res => {
@@ -31,6 +35,7 @@ const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSu
     }, [eventId ,sendCommentSuccess]);
 
     return (
+        //TODO 在外面判断，么有comments为null
         <View>
             {comments?.map((comment, index) => (
                 <View key={index} style={styles.commentContainer}>

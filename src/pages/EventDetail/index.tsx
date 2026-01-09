@@ -45,6 +45,7 @@ const EventDetail = () => {
     const detailSectionRef = useRef<View>(null);     // 详情部分
     const usersSectionRef = useRef<View>(null);      // 相关用户部分
     const commentsSectionRef = useRef<View>(null);   // 评论部分
+    
     const toggleComment = (isSendComment: boolean) => {
         if (comment !== '' && isSendComment) {
             setSendCommentSuccess(true)
@@ -57,9 +58,10 @@ const EventDetail = () => {
 
 
     const handleReplyPress = (username: string) => {
-        setIfComment(true);
         setReplyUsername(username);
         setComment(`@${username} `);
+        setIfComment(true);
+      
 
     };
 
@@ -168,6 +170,7 @@ const EventDetail = () => {
         </SafeAreaView>
     )
 }
+//TODO 下面的状态栏可以显示出来
 
 const styles = StyleSheet.create({
     container: {
