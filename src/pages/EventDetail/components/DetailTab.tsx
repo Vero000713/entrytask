@@ -34,7 +34,7 @@ const DetailTab = ({ onTabChange }: DetailTabProps) => {
 
 const styles = StyleSheet.create({
   tabContainer: {
-    marginTop: 5,
+
     display: 'flex',
     flexDirection: 'row',
     backgroundColor: 'white',
@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E8E8E8',
     borderTopWidth: 1,
     borderTopColor: '#E8E8E8',
+   
   },
   tabItemContainer: {
     flex: 1,

@@ -92,7 +92,7 @@ const EventDetail = () => {
     return (
         <SafeAreaView style={styles.container}>
               <Header showHomeIcon={true} />
-            <ScrollView>
+            <ScrollView  stickyHeaderIndices={[1]} >
           
              {/* 详情页标题部分 */}
              {eventDetailHeader?<DetailHeader eventDetailHeader={eventDetailHeader} />:null}

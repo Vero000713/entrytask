@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
     container: {
         padding: 16,
         backgroundColor: 'white',
+        marginBottom:10,
     },
     channelContainer:{
       borderColor: '#D3C1E5',
