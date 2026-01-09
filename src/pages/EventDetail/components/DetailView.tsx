@@ -20,9 +20,9 @@ const DetailView  = ({images,description}:{images:string[],description:string}) 
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.imageList}>
-          {images.map(image=>{
+          {images.map((image,index)=>{
             return (
-              <Image source={{ uri: secureUrl(image) }} style={styles.imageItem} />
+              <Image key={index} source={{ uri: secureUrl(image) }} style={styles.imageItem} />
             )
           })}
         </ScrollView>

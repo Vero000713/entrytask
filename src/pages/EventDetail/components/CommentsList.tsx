@@ -5,16 +5,17 @@ import { secureUrl } from '../../../utils/formats';
 import { formatRelativeTime } from '../../../utils/formats';
 interface CommentsListProps {
     eventId: number;
+    onReplyPress: (username: string) => void;
 }
 
-const CommentsList = ({ eventId }: CommentsListProps) => {
+const CommentsList = ({ eventId,onReplyPress }: CommentsListProps) => {
     const [comments, setComments] = useState<any[]>([]);
+
     useEffect(() => {
         if (eventId) {
             fetchEventComments(eventId).then(res => {
                 setComments(res.data.comments);
-                console.log(res.data.comments);
-                console.log('comments', comments);
+
             }).catch(err => {
                 console.log(err);
             });
@@ -33,7 +34,9 @@ const CommentsList = ({ eventId }: CommentsListProps) => {
                             
                             </Text>
                             <Text style={styles.commentTime}>{`${formatRelativeTime(comment.create_time as string)} ago`}</Text>
-                            <TouchableOpacity style={styles.replyButton}>
+                            <TouchableOpacity style={styles.replyButton}
+                            onPress={()=>{onReplyPress(comment.user.username)}}
+                            >
                                 <Image source={require('../../../assets/icons/reply.png')} style={styles.replyButtonImage} />
                             </TouchableOpacity>
                         </View>

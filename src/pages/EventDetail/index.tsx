@@ -34,8 +34,11 @@ const EventDetail = () => {
     const [eventDetailHeader,setEventDetailHeader]=useState<EventDetailHeader>();
     const [whenWhereData,setWhenWhereData]=useState<WhenWhereProps | null>(null);
     const [ifComment,setIfComment]=useState(false);
+    const [replyUsername,setReplyUsername]=useState('');
+    const [comment,setComment]=useState(`@${replyUsername} `);
     const toggleComment = () => {
         setIfComment(!ifComment);
+        setComment('');
         console.log('ifComment',ifComment);
     };
 
@@ -44,7 +47,12 @@ const EventDetail = () => {
         console.log('index11111',index);
     };
 
-
+    const handleReplyPress = (username: string) => {
+        setIfComment(true);
+        setReplyUsername(username);
+        setComment(`@${username} `);
+        console.log('replyUsername',replyUsername);
+    };
 
     useEffect(()=>{
         if(eventId){
@@ -92,9 +100,9 @@ const EventDetail = () => {
             <RelativeUsers  eventId={eventDetail?.id as number}   />
 
             {/* 评论列表 */}
-            <CommentsList eventId={eventDetail?.id as number} />
+            <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} />
             </ScrollView>
-            <ActionBar ifComment={ifComment} onToggleComment={toggleComment}  />
+            <ActionBar ifComment={ifComment}  replyUsername={replyUsername}  comment={comment} setComment={setComment} onToggleComment={toggleComment}  />
         </SafeAreaView>
     )
 }

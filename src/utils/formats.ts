@@ -79,7 +79,6 @@ function formatRelativeTime(isoString: string): string {
   const diffInDays = Math.floor(diffInHours / 24);
   const diffInMonths = Math.floor(diffInDays / 30);
   const diffInYears = Math.floor(diffInDays / 365);
-  console.log('isoString', isoString);
   // 按时间单位返回
   if (diffInYears > 0) {
     return diffInYears === 1 ? '1 year' : `${diffInYears} years`;

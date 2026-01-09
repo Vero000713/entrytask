@@ -1,8 +1,7 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity ,TextInput} from 'react-native';
 import { useState } from 'react';
-const ActionBar = ({ifComment,onToggleComment}:{ifComment:boolean,onToggleComment: () => void}) => {
-   
-    
+const ActionBar = ({ifComment,replyUsername,comment,setComment,onToggleComment}:{ifComment:boolean,replyUsername:string,comment:string,setComment: (text: string) => void,onToggleComment: () => void}) => {
+
     return (
         <View >
             {ifComment ? (
@@ -10,7 +9,7 @@ const ActionBar = ({ifComment,onToggleComment}:{ifComment:boolean,onToggleCommen
                 <TouchableOpacity style={styles.iconCloseContainer}
                 onPress={onToggleComment}><Image source={require('../../../assets/icons/close.png')} style={styles.closeIcon} /></TouchableOpacity>
                 <View style={styles.inputContainer}>
-                    <TextInput placeholder="Leave your comment here" style={styles.input} />
+                    <TextInput placeholder="Leave your comment here" style={styles.input} value={comment} onChangeText={setComment} />
                 </View>
                 <View style={styles.sendIconContainer}>
                     <Image source={require('../../../assets/icons/send.png')} style={styles.sendIcon} />
