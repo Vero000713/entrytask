@@ -24,7 +24,7 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
   const {
     channels = '',
     offset = 0,
-    limit = 10,
+    limit = 0,
     before = null,
     after = null
   } = options;
@@ -35,12 +35,9 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
   const queryParams: Record<string, any> = {};
   
   if (channels) {
-    // 处理channels参数，支持字符串和数组
-    if (Array.isArray(channels)) {
-      queryParams.channels = channels.join(',');
-    } else {
+
       queryParams.channels = channels;
-    }
+    
   }
   
   if (offset > 0) {
@@ -59,6 +56,7 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
     queryParams.after = after;
   }
 
+  
   try {
     // 调用GET方法，传入查询参数
     const result = await api.get('/events', queryParams);

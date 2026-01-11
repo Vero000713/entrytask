@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity, } from 'react-native';
-import { useState,useEffect, } from 'react';
+import { useState, useEffect, } from 'react';
 import { fetchChannels } from '../../../services/eventList';
-const SearchDrawer = ({ searchParams, setSearchParams }: { searchParams: { date: string, channel: string }, setSearchParams: (params: { date: string, channel: string }) => void }) => {
+const SearchDrawer = ({ showDrawer, setShowDrawer, searchParams, setSearchParams, onSearch }: { showDrawer: boolean, setShowDrawer: (show: boolean) => void, searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, onSearch: () => void }) => {
 
   const [dateList, setDateList] = useState(['ANYTIME', 'TODAY', 'TOMORROW', 'THIS WEEK', 'THIS MONTH', 'LATER']);
   const [channelList, setChannelList] = useState<string[]>([]);
@@ -9,28 +9,31 @@ const SearchDrawer = ({ searchParams, setSearchParams }: { searchParams: { date:
 
   const handleDatePress = (date: string) => {
     setSearchParams({ ...searchParams, date: date });
-    console.log('handleDatePress',date);
+    console.log('handleDatePress', date);
   }
 
   const handleChannelPress = (channel: any) => {
-    setSearchParams({ ...searchParams, channel: channel.name });
-  console.log('handleChannelPress',channel.id,channel.name);
+
+    setSearchParams({ ...searchParams, channel: { id: channel.id, name: channel.name } });
+    console.log('handleChannelPress', channel.id, channel.name);
   }
 
 
   const handleSearchPress = () => {
-    console.log('handleSearchPress');
+    console.log('handleSearchPress', showDrawer);
+    setShowDrawer(!showDrawer);
+    onSearch();
   }
-  useEffect(()=>{
-    fetchChannels().then((res)=>{
-      console.log('res',res);
-      if(res.data){
-        setChannelList([{id:0,name:'ALL'}, ...res.data.channels]);
+  useEffect(() => {
+    fetchChannels().then((res) => {
+      console.log('res', res);
+      if (res.data) {
+        setChannelList([{ id: 0, name: 'ALL' }, ...res.data.channels]);
       }
-    }) .catch((err)=>{
-      console.log('fetchChannels error',err);
+    }).catch((err) => {
+      console.log('fetchChannels error', err);
     });
-  },[]);
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -38,8 +41,8 @@ const SearchDrawer = ({ searchParams, setSearchParams }: { searchParams: { date:
         <Text style={styles.titleText}>DATE</Text>
         <View style={styles.dateListContainer}>
           {dateList.map((item, index) => (
-            <TouchableOpacity key={index} style={ searchParams.date===item?styles.dateItemContainerActive:styles.dateItemContainer} onPress={()=>handleDatePress(item)}>
-            <Text key={index} style={searchParams.date===item?styles.dateItemActive:styles.dateItem}>{item}</Text>
+            <TouchableOpacity key={index} style={searchParams.date === item ? styles.dateItemContainerActive : styles.dateItemContainer} onPress={() => handleDatePress(item)}>
+              <Text key={index} style={searchParams.date === item ? styles.dateItemActive : styles.dateItem}>{item}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -48,23 +51,22 @@ const SearchDrawer = ({ searchParams, setSearchParams }: { searchParams: { date:
         <Text style={styles.titleText}>CHANNEL</Text>
 
         <View style={styles.channelListContainer}>
-          {channelList.map((item:any, index) => (
-            <TouchableOpacity key={index} style={searchParams.channel===item.name?styles.channelItemContainerActive:styles.channelItemContainer} onPress={()=>handleChannelPress(item)}>
-              <Text key={index} style={searchParams.channel===item.name?styles.channelItemActive:styles.channelItem}>{item.name}</Text>
+          {channelList.map((item: any, index) => (
+            <TouchableOpacity key={index} style={searchParams.channel?.id === item.id ? styles.channelItemContainerActive : styles.channelItemContainer} onPress={() => handleChannelPress(item)}>
+              <Text key={index} style={searchParams.channel?.id === item.id ? styles.channelItemActive : styles.channelItem}>{item.name}</Text>
             </TouchableOpacity>
           ))}
         </View>
       </View>
-      <View style={styles.searchButtonContainer}>
+      <TouchableOpacity style={styles.searchButtonContainer} onPress={() => { handleSearchPress() }}>
         <View style={styles.searchButtonIconContainer}>
-          <Image source={require('../../../assets/icons/search.png')} style={styles.searchButtonIcon} /> 
-          <TouchableOpacity onPress={handleSearchPress}>
-          <Text style={styles.searchButtonText}>SEARCH</Text>
-          </TouchableOpacity>
-         </View>
-         {searchParams.channel && <Text style={styles.searchDescription}>{searchParams.channel} activities</Text>}
+          <Image source={require('../../../assets/icons/search.png')} style={styles.searchButtonIcon} />
+            <Text style={styles.searchButtonText}>SEARCH</Text>
+         
         </View>
-       
+        {searchParams.channel && <Text style={styles.searchDescription}>{searchParams.channel.name} activities</Text>}
+      </TouchableOpacity>
+
 
     </View>
   )
@@ -77,7 +79,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#453257',
     paddingTop: 16,
     paddingHorizontal: 8,
-    
+
   },
   dateContainer: {
 
@@ -101,13 +103,13 @@ const styles = StyleSheet.create({
   dateItemContainerActive: {
     height: 24,
     alignItems: 'center',
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     justifyContent: 'center',
     backgroundColor: '#E5F7A9',
     borderRadius: 12,
   },
   dateItemContainer: {
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -140,7 +142,7 @@ const styles = StyleSheet.create({
   },
   channelItemContainer: {
     height: 24,
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
   },
   channelItemContainerActive: {
     height: 24,
-    paddingHorizontal:10,
+    paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -174,7 +176,7 @@ const styles = StyleSheet.create({
   },
   searchButtonContainer: {
     position: 'absolute',
-    bottom:0,
+    bottom: 0,
     left: 0,
     right: 0,
     height: 64,
@@ -192,7 +194,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#453257',
   },
-  searchButtonIconContainer:{
+  searchButtonIconContainer: {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',

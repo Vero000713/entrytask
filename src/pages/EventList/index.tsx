@@ -9,16 +9,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import EventList from '../../components/EventList';
 import Header from '../../components/Header';
 import SearchDrawer from './components/searchDrawer';
-
+import SearchResult from './components/searchResult';
 // 启用 Android 的 LayoutAnimation
 
 
 const EventListPage = () => {
   const [showDrawer, setShowDrawer] = useState(false);
+  const [searchTrigger, setSearchTrigger] = useState(0);
  
   const [searchParams, setSearchParams] = useState({
-    date: '',
-    channel: '',
+    date: 'ANYTIME',
+    channel: { id: 0, name: 'ALL' },
   });
   const toggleDrawer = () => {
     console.log('1111111')
@@ -39,7 +40,8 @@ const EventListPage = () => {
         }
       ]}>
         <Header  showHomeIcon={false}  handleShowDrawer={toggleDrawer} />
-        <EventList eventsType="all" />
+     
+        <EventList searchParams={searchParams} searchTrigger={searchTrigger} eventsType="all" />
       </View>
 
       {/* 侧边抽屉 - 绝对定位 */}
@@ -51,7 +53,7 @@ const EventListPage = () => {
           ]
         }
       ]}>
-        <SearchDrawer  searchParams={searchParams} setSearchParams={setSearchParams} />
+        <SearchDrawer showDrawer={showDrawer} setShowDrawer={setShowDrawer} searchParams={searchParams} setSearchParams={setSearchParams} onSearch={() => setSearchTrigger(prev => prev + 1)} />
       </View>
     </SafeAreaView>
   );

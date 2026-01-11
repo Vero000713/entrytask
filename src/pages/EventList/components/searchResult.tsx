@@ -1,0 +1,61 @@
+import { View ,Text,StyleSheet,TouchableOpacity} from "react-native";
+import { useEffect } from "react";
+
+const SearchResult = ({ activitiesCount, searchParams }: { activitiesCount: number, searchParams: { date: string, channel: { id: number, name: string } } }) => { 
+    
+ 
+    return (
+        <View style={styles.container}>
+            <View style={styles.header}>
+                <Text style={styles.results}>{activitiesCount} Results</Text>
+                <TouchableOpacity style={styles.clearSearchButton}>
+                <Text style={styles.clearSearchButtonText}>CLEAR SEARCH</Text>
+                </TouchableOpacity>
+            </View>
+            <Text style={styles.description}>Searched for {searchParams?.channel?.name || 'ALL'} Activities</Text>
+        </View>
+    )
+}
+const styles = StyleSheet.create({
+    container: {
+        height:70,
+        backgroundColor: '#FAF9FC',
+        justifyContent: 'center',
+        padding:10,
+        
+    },
+    header: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 30,
+        width: '100%',
+        justifyContent: 'space-between',
+        marginBottom: 10,
+    },
+    results: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#8560A9',
+    },
+    description: {
+        fontSize: 12,
+        fontWeight: '400',
+        color: '#67616D',
+        paddingHorizontal: 30,
+    },
+    clearSearchButton: {
+       borderRadius: 12,
+       paddingHorizontal: 10,
+       height: 24,
+       alignItems: 'center',
+       justifyContent: 'center',
+        backgroundColor: '#D5EF7F',
+    },
+    clearSearchButtonText: {
+        fontSize: 10,
+        fontWeight: '600',
+        color: '#67616D',
+    },
+});
+export default SearchResult;
