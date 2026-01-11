@@ -45,7 +45,7 @@ const EventDetail = () => {
     const detailSectionRef = useRef<View>(null);     // 详情部分
     const usersSectionRef = useRef<View>(null);      // 相关用户部分
     const commentsSectionRef = useRef<View>(null);   // 评论部分
-    
+
     const toggleComment = (isSendComment: boolean) => {
         if (comment !== '' && isSendComment) {
             setSendCommentSuccess(true)
@@ -77,6 +77,7 @@ const EventDetail = () => {
         return (event: any) => {
             const y = event.nativeEvent?.layout?.y || 0;
             setSectionOffsets(prev => ({ ...prev, [section]: y }));
+
         };
     };
 
@@ -95,6 +96,8 @@ const EventDetail = () => {
         }
     };
 
+    
+// TODO 滑动的时候，tab栏也要跟着变化
 
 
 
@@ -170,9 +173,11 @@ const EventDetail = () => {
         </SafeAreaView>
     )
 }
+
 //TODO 下面的状态栏可以显示出来
 
 const styles = StyleSheet.create({
+
     container: {
         flex: 1,
         backgroundColor: '#FAF9FC',

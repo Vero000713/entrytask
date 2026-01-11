@@ -8,6 +8,7 @@ import EventList from '../../components/EventList';
 import { fetchEvents } from '../../services/eventList';
 import { transformEventData } from '../../utils/formats';
 import ErrorCard from '../../components/ErrorCard';
+import SearchDrawer from './components/searchDrawer';
 const EventListPage = () => {
   // 事件列表
   const [eventsList,setEventsList]=useState<any[]>([]);
@@ -27,8 +28,8 @@ const EventListPage = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Header />
-        <EventList eventsType="all" />
-      
+        {/* <EventList eventsType="all" /> */}
+      <SearchDrawer />
   
     </SafeAreaView>
   );
