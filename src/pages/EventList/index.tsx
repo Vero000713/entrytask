@@ -1,44 +1,91 @@
-import React from 'react';
-import { useEffect,useState } from 'react';
-import { StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { 
+  StyleSheet, 
+  View, 
+  TouchableOpacity, 
+  Text, 
+  LayoutAnimation,
+  Platform,
+  UIManager
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Header from '../../components/Header';
-import  EventCard from '../../components/EventCard';
 import EventList from '../../components/EventList';
-import { fetchEvents } from '../../services/eventList';
-import { transformEventData } from '../../utils/formats';
-import ErrorCard from '../../components/ErrorCard';
+import Header from '../../components/Header';
 import SearchDrawer from './components/searchDrawer';
-const EventListPage = () => {
-  // 事件列表
-  const [eventsList,setEventsList]=useState<any[]>([]);
-   // 请求事件列表数据
 
-   useEffect(()=>{      
-    fetchEvents({limit:10}).then((res)=>{
-        if(res.success&&res.data?.events){
-            // setEventsList(transformEventData(res.data.events));
-            setEventsList([]);
-        }
-    }).catch((err)=>{
-        console.log('fetchEvents error',err);
-    })
-},[])
+// 启用 Android 的 LayoutAnimation
+
+
+const EventListPage = () => {
+  const [showDrawer, setShowDrawer] = useState(false);
+
+  const toggleDrawer = () => {
+    console.log('1111111')
+    // 配置 LayoutAnimation
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setShowDrawer(!showDrawer);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header />
-        {/* <EventList eventsType="all" /> */}
-      <SearchDrawer />
-  
+      {/* 主要内容 */}
+      <View style={[
+        styles.mainContent,
+        { 
+          transform: [
+            { translateX: showDrawer ? 300 : 0 }
+          ]
+        }
+      ]}>
+        <Header  showHomeIcon={false}  handleShowDrawer={toggleDrawer} />
+        <EventList eventsType="all" />
+      </View>
+
+      {/* 侧边抽屉 - 绝对定位 */}
+      <View style={[
+        styles.drawer,
+        { 
+          transform: [
+            { translateX: showDrawer ? 0 : -300 }
+          ]
+        }
+      ]}>
+        <SearchDrawer />
+      </View>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     backgroundColor: 'white',
+    overflow: 'hidden', // 防止动画时内容溢出
   },
+  mainContent: {
+    flex: 1,
+    width: '100%',
+    zIndex: 1,
+  },
+  drawer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    width: 300,
+    backgroundColor: '#f5f5f5',
+    zIndex: 2,
+    // 添加阴影效果
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 2,
+      height: 0,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+
 });
 
 export default EventListPage;

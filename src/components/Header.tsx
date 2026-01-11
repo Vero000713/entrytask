@@ -4,9 +4,10 @@ import { useNavigation } from '@react-navigation/native';
 import { useUserStore } from '../stores/useUserStore';
 interface HeaderProps {
   showHomeIcon?: boolean; // show home icon instead of search
+  handleShowDrawer?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
+const Header: React.FC<HeaderProps> = ({ showHomeIcon = false, handleShowDrawer = () => {} }) => {
   const navigation = useNavigation();
   const user = useUserStore(state => state.user);
   return (
@@ -15,7 +16,13 @@ const Header: React.FC<HeaderProps> = ({ showHomeIcon = false }) => {
       <TouchableOpacity
         style={styles.rightContainer}
         onPress={() => {
-          navigation.navigate('EventList' as never);
+          if(showHomeIcon){
+            navigation.navigate('EventList' as never);
+          }else{
+            
+            handleShowDrawer();
+          
+          }
         }}
       >
       <View style={styles.leftContainer}>

@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { useState,useEffect } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, } from 'react-native';
+import { useState,useEffect, } from 'react';
 import { fetchChannels } from '../../../services/eventList';
 const SearchDrawer = () => {
 
@@ -17,6 +17,7 @@ const SearchDrawer = () => {
 
     setSelectedChannel(channel);
   }
+
 
   useEffect(()=>{
     fetchChannels().then((res)=>{
@@ -65,7 +66,7 @@ const SearchDrawer = () => {
 
 const styles = StyleSheet.create({
   container: {
-    width: "70%",
+    width: 300,
     height: '100%',
     backgroundColor: '#453257',
     paddingTop: 16,
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
   },
   searchButtonContainer: {
     position: 'absolute',
-    bottom:45,
+    bottom:0,
     left: 0,
     right: 0,
     height: 64,
