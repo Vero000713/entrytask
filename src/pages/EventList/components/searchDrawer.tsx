@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { useState,useEffect } from 'react';
 import { fetchChannels } from '../../../services/eventList';
 const SearchDrawer = () => {
 
   const [dateList, setDateList] = useState(['ANYTIME', 'TODAY', 'TOMORROW', 'THIS WEEK', 'THIS MONTH', 'LATER']);
-  const [channelList, setChannelList] = useState(['ALL', 'CHANNEL_1', 'CHANNEL_2', 'CHANNEL_3', 'CHANNEL_4', 'CHANNEL_5']);
+  const [channelList, setChannelList] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedChannel, setSelectedChannel] = useState('');
 
@@ -22,9 +22,7 @@ const SearchDrawer = () => {
     fetchChannels().then((res)=>{
       console.log('res',res);
       if(res.data){
-        setChannelList(res.data.channels.map((item:any)=>item.name));
-      
-       
+        setChannelList(['ALL', ...res.data.channels.map((item:any)=>item.name)]);
       }
     }) .catch((err)=>{
       console.log('fetchChannels error',err);
@@ -37,7 +35,9 @@ const SearchDrawer = () => {
         <Text style={styles.titleText}>DATE</Text>
         <View style={styles.dateListContainer}>
           {dateList.map((item, index) => (
-            <Text key={index} style={styles.dateItem}>{item}</Text>
+            <TouchableOpacity key={index} style={selectedDate===item?styles.dateItemContainerActive:styles.dateItemContainer} onPress={()=>handleDatePress(item)}>
+            <Text key={index} style={selectedDate===item?styles.dateItemActive:styles.dateItem}>{item}</Text>
+            </TouchableOpacity>
           ))}
         </View>
       </View>
@@ -46,9 +46,9 @@ const SearchDrawer = () => {
 
         <View style={styles.channelListContainer}>
           {channelList.map((item, index) => (
-            <View key={index} style={styles.channelItemContainer}>
-              <Text key={index} style={styles.channelItem}>{item}</Text>
-            </View>
+            <TouchableOpacity key={index} style={selectedChannel===item?styles.channelItemContainerActive:styles.channelItemContainer} onPress={()=>handleChannelPress(item)}>
+              <Text key={index} style={selectedChannel===item?styles.channelItemActive:styles.channelItem}>{item}</Text>
+            </TouchableOpacity>
           ))}
         </View>
       </View>
@@ -65,10 +65,12 @@ const SearchDrawer = () => {
 
 const styles = StyleSheet.create({
   container: {
-    width: "66%",
+    width: "70%",
     height: '100%',
     backgroundColor: '#453257',
-    padding: 10,
+    paddingTop: 16,
+    paddingHorizontal: 8,
+    
   },
   dateContainer: {
 
@@ -80,13 +82,34 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
+    gap: 3,
   },
   dateItem: {
     fontSize: 14,
     fontWeight: '600',
     color: '#FFFFFF',
 
+
+  },
+  dateItemContainerActive: {
+    height: 24,
+    alignItems: 'center',
+    paddingHorizontal:10,
+    justifyContent: 'center',
+    backgroundColor: '#E5F7A9',
+    borderRadius: 12,
+  },
+  dateItemContainer: {
+    paddingHorizontal:10,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+
+  },
+  dateItemActive: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#453257',
   },
   titleText: {
     fontSize: 12,
@@ -118,12 +141,29 @@ const styles = StyleSheet.create({
     borderRadius: 12,
 
   },
+  channelItemContainerActive: {
+    height: 24,
+    paddingHorizontal:10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#D3C1E5',
+    borderRadius: 12,
+    fontSize: 12,
+    fontWeight: '600',
+    backgroundColor: '#E5F7A9',
+  },
   channelItem: {
     fontSize: 12,
     fontWeight: '600',
     color: '#FFFFFF',
 
 
+  },
+  channelItemActive: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: "#453257"
   },
   searchButtonContainer: {
     position: 'absolute',
