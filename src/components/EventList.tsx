@@ -38,7 +38,8 @@ const EventList = ({ eventsType }: EventListProps) => {
     useEffect(() => {
         setIsLoading(true);
         if (eventsType === 'all') {
-            fetchEvents({          
+            fetchEvents({  
+                        
                 limit: 10, 
             }).then((res) => {
                 if (res.success && res.data?.events) {

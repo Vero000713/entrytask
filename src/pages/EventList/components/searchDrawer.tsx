@@ -1,29 +1,31 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity, } from 'react-native';
 import { useState,useEffect, } from 'react';
 import { fetchChannels } from '../../../services/eventList';
-const SearchDrawer = () => {
+const SearchDrawer = ({ searchParams, setSearchParams }: { searchParams: { date: string, channel: string }, setSearchParams: (params: { date: string, channel: string }) => void }) => {
 
   const [dateList, setDateList] = useState(['ANYTIME', 'TODAY', 'TOMORROW', 'THIS WEEK', 'THIS MONTH', 'LATER']);
   const [channelList, setChannelList] = useState<string[]>([]);
-  const [selectedDate, setSelectedDate] = useState('');
-  const [selectedChannel, setSelectedChannel] = useState('');
 
 
   const handleDatePress = (date: string) => {
-    setSelectedDate(date);
+    setSearchParams({ ...searchParams, date: date });
+    console.log('handleDatePress',date);
   }
 
-  const handleChannelPress = (channel: string) => {
-
-    setSelectedChannel(channel);
+  const handleChannelPress = (channel: any) => {
+    setSearchParams({ ...searchParams, channel: channel.name });
+  console.log('handleChannelPress',channel.id,channel.name);
   }
 
 
+  const handleSearchPress = () => {
+    console.log('handleSearchPress');
+  }
   useEffect(()=>{
     fetchChannels().then((res)=>{
       console.log('res',res);
       if(res.data){
-        setChannelList(['ALL', ...res.data.channels.map((item:any)=>item.name)]);
+        setChannelList([{id:0,name:'ALL'}, ...res.data.channels]);
       }
     }) .catch((err)=>{
       console.log('fetchChannels error',err);
@@ -36,8 +38,8 @@ const SearchDrawer = () => {
         <Text style={styles.titleText}>DATE</Text>
         <View style={styles.dateListContainer}>
           {dateList.map((item, index) => (
-            <TouchableOpacity key={index} style={selectedDate===item?styles.dateItemContainerActive:styles.dateItemContainer} onPress={()=>handleDatePress(item)}>
-            <Text key={index} style={selectedDate===item?styles.dateItemActive:styles.dateItem}>{item}</Text>
+            <TouchableOpacity key={index} style={ searchParams.date===item?styles.dateItemContainerActive:styles.dateItemContainer} onPress={()=>handleDatePress(item)}>
+            <Text key={index} style={searchParams.date===item?styles.dateItemActive:styles.dateItem}>{item}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -46,9 +48,9 @@ const SearchDrawer = () => {
         <Text style={styles.titleText}>CHANNEL</Text>
 
         <View style={styles.channelListContainer}>
-          {channelList.map((item, index) => (
-            <TouchableOpacity key={index} style={selectedChannel===item?styles.channelItemContainerActive:styles.channelItemContainer} onPress={()=>handleChannelPress(item)}>
-              <Text key={index} style={selectedChannel===item?styles.channelItemActive:styles.channelItem}>{item}</Text>
+          {channelList.map((item:any, index) => (
+            <TouchableOpacity key={index} style={searchParams.channel===item.name?styles.channelItemContainerActive:styles.channelItemContainer} onPress={()=>handleChannelPress(item)}>
+              <Text key={index} style={searchParams.channel===item.name?styles.channelItemActive:styles.channelItem}>{item.name}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -56,7 +58,11 @@ const SearchDrawer = () => {
       <View style={styles.searchButtonContainer}>
         <View style={styles.searchButtonIconContainer}>
           <Image source={require('../../../assets/icons/search.png')} style={styles.searchButtonIcon} /> 
-          <Text style={styles.searchButtonText}>SEARCH</Text></View>
+          <TouchableOpacity onPress={handleSearchPress}>
+          <Text style={styles.searchButtonText}>SEARCH</Text>
+          </TouchableOpacity>
+         </View>
+         {searchParams.channel && <Text style={styles.searchDescription}>{searchParams.channel} activities</Text>}
         </View>
        
 
@@ -191,6 +197,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  searchDescription: {
+    fontSize: 10,
+    fontWeight: '400',
+    color: '#8560A9',
   },
 
 });

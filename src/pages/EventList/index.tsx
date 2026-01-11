@@ -15,7 +15,11 @@ import SearchDrawer from './components/searchDrawer';
 
 const EventListPage = () => {
   const [showDrawer, setShowDrawer] = useState(false);
-
+ 
+  const [searchParams, setSearchParams] = useState({
+    date: '',
+    channel: '',
+  });
   const toggleDrawer = () => {
     console.log('1111111')
     // 配置 LayoutAnimation
@@ -47,7 +51,7 @@ const EventListPage = () => {
           ]
         }
       ]}>
-        <SearchDrawer />
+        <SearchDrawer  searchParams={searchParams} setSearchParams={setSearchParams} />
       </View>
     </SafeAreaView>
   );
@@ -66,7 +70,7 @@ const styles = StyleSheet.create({
   },
   drawer: {
     position: 'absolute',
-    top: 0,
+    top: 62,
     left: 0,
     bottom: 0,
     width: 300,
