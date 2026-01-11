@@ -2,11 +2,8 @@ import React, { useState } from 'react';
 import { 
   StyleSheet, 
   View, 
-  TouchableOpacity, 
-  Text, 
   LayoutAnimation,
-  Platform,
-  UIManager
+
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import EventList from '../../components/EventList';
