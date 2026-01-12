@@ -16,6 +16,7 @@ import { WhenWhereProps } from './components/WhenWhere';
 import CommentsList from './components/CommentsList';
 import RelativeUsers from './components/RelativeUsers';
 import ActionBar from './components/ActionBar';
+import { CommentsListRef } from './components/CommentsList';
 interface EventDetailData {
     id?: number;
     channel?: string;
@@ -38,7 +39,6 @@ const EventDetail = () => {
     const [ifComment, setIfComment] = useState(false);
     const [replyUsername, setReplyUsername] = useState('');
     const [comment, setComment] = useState(`@${replyUsername} `);
-    const [sendCommentSuccess, setSendCommentSuccess] = useState(false);
     const [me_likes, setMeLikes] = useState(false);
     const [me_going, setMeGoing] = useState(false);
     const scrollViewRef = useRef<ScrollView>(null);
@@ -46,12 +46,15 @@ const EventDetail = () => {
     const usersSectionRef = useRef<View>(null);      // 相关用户部分
     const commentsSectionRef = useRef<View>(null);   // 评论部分
     const [activeTab, setActiveTab] = useState(0); // 当前激活的tab
+    const commentsListRef = useRef<CommentsListRef>(null);
+
 
     const toggleComment = (isSendComment: boolean) => {
+        //如果是发送评论，刷新评论列表
         if (comment !== '' && isSendComment) {
-            setSendCommentSuccess(true)
-
+            commentsListRef.current?.refreshComments();
         }
+        //关闭评论框，清空评论内容
         setIfComment(!ifComment);
         setComment('');
 
@@ -89,7 +92,6 @@ const EventDetail = () => {
         const yPosition = offsets[index];
 
         if (scrollViewRef.current && yPosition !== undefined) {
-            console.log(`滚动到位置: ${yPosition}`);
             scrollViewRef.current.scrollTo({
                 y: yPosition - 50,
                 animated: true
@@ -105,12 +107,10 @@ const EventDetail = () => {
         setActiveTab(0);
     }else if(y > sectionOffsets.users && y < sectionOffsets.comments){
         setActiveTab(1);
+        
     }else if(y > sectionOffsets.comments){
         setActiveTab(2);
     }
-    console.log('sectionOffsets', sectionOffsets);
-    console.log('y', y);
-    console.log('activeTab', activeTab);
  }
 
 
@@ -178,7 +178,7 @@ const EventDetail = () => {
                 {/* 评论列表 */}
                 <View ref={commentsSectionRef}
                     onLayout={createLayoutHandler('comments')}>
-                    <CommentsList eventId={eventDetail?.id as number} onReplyPress={handleReplyPress} sendCommentSuccess={sendCommentSuccess} setSendCommentSuccess={setSendCommentSuccess} />
+                    <CommentsList ref={commentsListRef} eventId={eventDetail?.id as number} onReplyPress={handleReplyPress}  />
                 </View>
             </ScrollView>
 

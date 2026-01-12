@@ -1,38 +1,45 @@
 import { View, Text, StyleSheet, Image ,TouchableOpacity} from 'react-native';
-import { useEffect, useImperativeHandle, useState } from 'react';
+import { useEffect, useImperativeHandle, useState ,forwardRef} from 'react';
 import { fetchEventComments } from '../../../services/eventDetail';
 import { secureUrl } from '../../../utils/formats';
 import { formatRelativeTime } from '../../../utils/formats';
 interface CommentsListProps {
     eventId: number;
     onReplyPress: (username: string) => void;
-    sendCommentSuccess: boolean; //todo is开头
-    setSendCommentSuccess: (success: boolean) => void;
 }
 
-const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSuccess }: CommentsListProps) => {
+export interface CommentsListRef {
+    refreshComments: () => void;
+}
+
+// 接受父组件的ref
+const CommentsList = forwardRef<CommentsListRef, CommentsListProps>(({ eventId,onReplyPress}, ref) => {
     const [comments, setComments] = useState<any[]>([]);
 
 
-    // useImperativeHandle   Ref
-    //写一个刷新方法
-    
+ 
+
+    //刷新评论列表方法
+    const refreshComments = () => {
+        console.log('refreshComments eventId',eventId);
+        fetchEventComments(eventId).then(res => {
+            setComments(res.data.comments);
+        }).catch(err => {
+            console.log(err);
+        });
+    }
+    // 将 refreshComments 方法暴露给父组件
+    useImperativeHandle(ref, () => ({
+        refreshComments
+    }), [eventId]);
+
+
     useEffect(() => {
         if (eventId) {
-            fetchEventComments(eventId).then(res => {
-                setComments(res.data.comments);
-
-            }).catch(err => {
-                console.log(err);
-            });
+            refreshComments();
         }
-        if (sendCommentSuccess) {
-            setSendCommentSuccess(false)
-        }
-
-
         
-    }, [eventId ,sendCommentSuccess]);
+    }, [eventId]);
 
     // 如果 comments 不存在或为空，不显示组件
     if (!comments || comments.length === 0) {
@@ -64,10 +71,11 @@ const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSu
                     </View>
 
                 </View>
+                
             ))}
         </View>
     )
-}
+});
 
 const styles = StyleSheet.create({
     container: {

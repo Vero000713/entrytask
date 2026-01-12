@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   StyleSheet, 
   View, 
@@ -6,7 +6,7 @@ import {
 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import EventList from '../../components/EventList';
+import EventList, { EventListRef } from '../../components/EventList';
 import Header from '../../components/Header';
 import SearchDrawer from './components/searchDrawer';
 import SearchResult from './components/searchResult';
@@ -15,18 +15,27 @@ import SearchResult from './components/searchResult';
 
 const EventListPage = () => {
   const [showDrawer, setShowDrawer] = useState(false);
-  const [searchTrigger, setSearchTrigger] = useState(0);
  
   const [searchParams, setSearchParams] = useState({
     date: 'ANYTIME',
     channel: { id: 0, name: 'ALL' },
   });
+  const eventListRef = useRef<EventListRef>(null);
   const toggleDrawer = () => {
     console.log('1111111')
     // 配置 LayoutAnimation
+
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setShowDrawer(!showDrawer);
   };
+
+  const searchHandle = (params: { date: string, channel: { id: number, name: string } }) => {
+    console.log('searchHandle', params);
+    // 更新 searchParams
+    setSearchParams(params);
+    // 直接传递 params 给 fetchEventsData，确保使用最新的参数
+    eventListRef.current?.fetchEventsData(0, params);
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -41,7 +50,7 @@ const EventListPage = () => {
       ]}>
         <Header  showHomeIcon={false}  handleShowDrawer={toggleDrawer} />
      
-        <EventList searchParams={searchParams} setSearchParams={setSearchParams} searchTrigger={searchTrigger} eventsType="all" />
+        <EventList ref={eventListRef} searchParams={searchParams} setSearchParams={setSearchParams} eventsType="all" />
       </View>
 
       {/* 侧边抽屉 - 绝对定位 */}
@@ -53,7 +62,7 @@ const EventListPage = () => {
           ]
         }
       ]}>
-        <SearchDrawer showDrawer={showDrawer} setShowDrawer={setShowDrawer} searchParams={searchParams} setSearchParams={setSearchParams} onSearch={() => setSearchTrigger(prev => prev + 1)} />
+        <SearchDrawer showDrawer={showDrawer} setShowDrawer={setShowDrawer} searchParams={searchParams} setSearchParams={setSearchParams} onSearch={searchHandle} />
       </View>
     </SafeAreaView>
   );

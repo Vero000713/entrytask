@@ -1,20 +1,20 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity, } from 'react-native';
 import { useState, useEffect, } from 'react';
 import { fetchChannels } from '../../../services/eventList';
-const SearchDrawer = ({ showDrawer, setShowDrawer, searchParams, setSearchParams, onSearch }: { showDrawer: boolean, setShowDrawer: (show: boolean) => void, searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, onSearch: () => void }) => {
+const SearchDrawer = ({ showDrawer, setShowDrawer, searchParams, setSearchParams, onSearch }: { showDrawer: boolean, setShowDrawer: (show: boolean) => void, searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } } | ((prev: { date: string, channel: { id: number, name: string } }) => { date: string, channel: { id: number, name: string } })) => void, onSearch: (params: { date: string, channel: { id: number, name: string } }) => void }) => {
 
   const [dateList, setDateList] = useState(['ANYTIME', 'TODAY', 'TOMORROW', 'THIS WEEK', 'THIS MONTH', 'LATER']);
   const [channelList, setChannelList] = useState<string[]>([]);
 
 
   const handleDatePress = (date: string) => {
-    setSearchParams({ ...searchParams, date: date });
+    setSearchParams((prev: { date: string, channel: { id: number, name: string } }) => ({ ...prev, date: date }));
     console.log('handleDatePress', date);
   }
 
-  const handleChannelPress = (channel: any) => {
 
-    setSearchParams({ ...searchParams, channel: { id: channel.id, name: channel.name } });
+  const handleChannelPress = (channel: any) => {
+    setSearchParams((prev: { date: string, channel: { id: number, name: string } }) => ({ ...prev, channel: { id: channel.id, name: channel.name } }));
     console.log('handleChannelPress', channel.id, channel.name);
   }
 
@@ -22,7 +22,7 @@ const SearchDrawer = ({ showDrawer, setShowDrawer, searchParams, setSearchParams
   const handleSearchPress = () => {
     console.log('handleSearchPress', showDrawer);
     setShowDrawer(!showDrawer);
-    onSearch();
+    onSearch( searchParams );
   }
   useEffect(() => {
     fetchChannels().then((res) => {
@@ -52,8 +52,8 @@ const SearchDrawer = ({ showDrawer, setShowDrawer, searchParams, setSearchParams
 
         <View style={styles.channelListContainer}>
           {channelList.map((item: any, index) => (
-            <TouchableOpacity key={index} style={searchParams.channel?.id === item.id ? styles.channelItemContainerActive : styles.channelItemContainer} onPress={() => handleChannelPress(item)}>
-              <Text key={index} style={searchParams.channel?.id === item.id ? styles.channelItemActive : styles.channelItem}>{item.name}</Text>
+            <TouchableOpacity key={item.id} style={searchParams.channel?.id === item.id ? styles.channelItemContainerActive : styles.channelItemContainer} onPress={() => handleChannelPress(item)}>
+              <Text style={searchParams.channel?.id === item.id ? styles.channelItemActive : styles.channelItem}>{item.name}</Text>
             </TouchableOpacity>
           ))}
         </View>

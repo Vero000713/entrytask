@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import EventCard from './EventCard';
 import { secureUrl, transformEventData } from '../utils/formats';
 import { joinEvent, fetchEvents, leaveEvent, unlikeEvent, likeEvent } from '../services/eventList';
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
 import { FlatList } from 'react-native';
 import ErrorCard from './ErrorCard';
 import LoadingCard from './LoadingCard';
@@ -10,11 +10,17 @@ import SearchResult from '../pages/EventList/components/searchResult';
 interface EventListProps {
 
     eventsType: 'all' | 'past' | 'liked' | 'going';
+    searchParams: { date: string, channel: { id: number, name: string } };
+    setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void;
+ 
+}
+export interface EventListRef {
+    fetchEventsData: (offset?: number, params?: { date: string, channel: { id: number, name: string } }) => void;
 }
 //TODO events后端接口选择
 //TODO useImperativeHandle
 
-const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }: {searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, searchTrigger?: number, eventsType: 'all' | 'past' | 'liked' | 'going'}) => {
+const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setSearchParams, eventsType }, ref) => {
     // 事件列表
     const [Activities, setActivities] = useState<any[]>();
     const activitiesCount = useMemo(() => Activities?.length, [Activities]);
@@ -25,15 +31,18 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
     const [ifSearchResult, setIfSearchResult] = useState(false);
     const [loadMoreLoading, setLoadMoreLoading] = useState(false);
     
-    // 统一的获取事件列表函数
-    const fetchEventsData = (offset?: number) => {
+    // 更新事件列表函数
+    const fetchEventsData = (offset?: number, params?: { date: string, channel: { id: number, name: string } }) => {
         //如果正在加载更多，直接返回，避免重复请求
         if(loadMoreLoading){
             return;
         }
 
+        // 使用传入的 params 或默认使用 searchParams prop
+        const currentParams = params || searchParams;
+
         // 如果在搜索后去加载更多，直接返回，因为搜索后会显示所有搜索结果
-        if (offset !== undefined && offset > 0 && searchParams?.channel?.id !== 0) {
+        if (offset !== undefined && offset > 0 && currentParams?.channel?.id !== 0) {
             return;
         }
         
@@ -46,8 +55,9 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
         }
         
         if (eventsType === 'all') {
-            const channels = searchParams?.channel?.id === 0 ? '' : searchParams?.channel?.id?.toString() || '';
-            const isAllChannel = searchParams?.channel?.id === 0;
+            console.log('searchParams111111', currentParams);
+            const channels = currentParams?.channel?.id === 0 ? '' : currentParams?.channel?.id?.toString() || '';
+            const isAllChannel = currentParams?.channel?.id === 0;
             
             // 设置搜索结果显示状态
             if (offset === undefined || offset === 0) {
@@ -110,7 +120,12 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
             });
         }
     };
-    
+
+
+    // 将 refreshEvents 方法暴露给父组件
+    useImperativeHandle(ref, () => ({
+        fetchEventsData: fetchEventsData
+    }), [eventsType, searchParams]);
     // 加载更多事件
     const loadMoreEvents = () => {
         fetchEventsData(Activities?.length || 0);
@@ -120,7 +135,7 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
     useEffect(() => {
 
         fetchEventsData();
-    }, [eventsType, searchTrigger]);
+    }, [eventsType]);
 
     const handleRetryPress = () => {
         console.log('handleRetryPress');
@@ -165,7 +180,7 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
         </View>
     )
 
-}
+});
 
 const styles = StyleSheet.create({
     container: {
