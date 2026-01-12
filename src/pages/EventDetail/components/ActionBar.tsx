@@ -100,6 +100,11 @@ const styles = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         height: 56,
+        position: 'absolute',
+        bottom: 5,
+        left: 0,
+        right: 0,
+        
 
     
     },

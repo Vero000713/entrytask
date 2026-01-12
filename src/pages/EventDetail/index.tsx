@@ -174,12 +174,11 @@ const EventDetail = () => {
     )
 }
 
-//TODO 下面的状态栏可以显示出来
+
 
 const styles = StyleSheet.create({
 
     container: {
-        flex: 1,
         backgroundColor: '#FAF9FC',
     },
     divider: {
