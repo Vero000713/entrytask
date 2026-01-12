@@ -41,7 +41,7 @@ const EventListPage = () => {
       ]}>
         <Header  showHomeIcon={false}  handleShowDrawer={toggleDrawer} />
      
-        <EventList searchParams={searchParams} searchTrigger={searchTrigger} eventsType="all" />
+        <EventList searchParams={searchParams} setSearchParams={setSearchParams} searchTrigger={searchTrigger} eventsType="all" />
       </View>
 
       {/* 侧边抽屉 - 绝对定位 */}
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
-    overflow: 'hidden', // 防止动画时内容溢出
+    overflow: 'hidden', // 
   },
   mainContent: {
     flex: 1,

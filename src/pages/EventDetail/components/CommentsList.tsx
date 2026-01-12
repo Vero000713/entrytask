@@ -34,10 +34,14 @@ const CommentsList = ({ eventId,onReplyPress,sendCommentSuccess,setSendCommentSu
         
     }, [eventId ,sendCommentSuccess]);
 
+    // 如果 comments 不存在或为空，不显示组件
+    if (!comments || comments.length === 0) {
+        return null;
+    }
+
     return (
-        //TODO 在外面判断，么有comments为null
         <View>
-            {comments?.map((comment, index) => (
+            {comments.map((comment, index) => (
                 <View key={index} style={styles.commentContainer}>
                     <View style={styles.commentAvatar}>
                         <Image source={{ uri: secureUrl(comment.user.avatar) }} style={styles.commentAvatarImage} />

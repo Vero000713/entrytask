@@ -19,7 +19,7 @@ const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
         setAvatarNums(Math.floor(width / 45));
         console.log('容器宽度:', width,avatarNums);
     };
-    //TODO 完善这个显示
+    //TODO 完善这个显示，展开
     
 
 

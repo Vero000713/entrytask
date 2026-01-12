@@ -11,9 +11,9 @@ interface EventListProps {
 
     eventsType: 'all' | 'past' | 'liked' | 'going';
 }
+//TODO events后端接口选择
 
-
-const EventList = ({ searchParams, searchTrigger, eventsType }: {searchParams: { date: string, channel: { id: number, name: string } }, searchTrigger?: number, eventsType: 'all' | 'past' | 'liked' | 'going'}) => {
+const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }: {searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, searchTrigger?: number, eventsType: 'all' | 'past' | 'liked' | 'going'}) => {
     // 事件列表
     const [Activities, setActivities] = useState<any[]>();
     const activitiesCount = useMemo(() => Activities?.length, [Activities]);
@@ -21,6 +21,7 @@ const EventList = ({ searchParams, searchTrigger, eventsType }: {searchParams: {
     const [hasMore, setHasMore] = useState(false);
     const [isLoadingError, setIsLoadingError] = useState(false);
     const isInitialMount = useRef(true);
+    const [ifSearchResult, setIfSearchResult] = useState(false);
     //设置两个loading
         // TODO: loadmore.isloading 不发请求，catch
     const loadMoreEvents = () => {
@@ -46,6 +47,11 @@ const EventList = ({ searchParams, searchTrigger, eventsType }: {searchParams: {
         if (eventsType === 'all') {
             const channels = searchParams?.channel?.id===0 ? '' : searchParams?.channel?.id?.toString() || '';
             const isAllChannel = searchParams?.channel?.id === 0;
+            if(isAllChannel){
+                setIfSearchResult(false);
+            }else{
+                setIfSearchResult(true);
+            }
             // 如果选择的不是 ALL，就不限制 limit，显示全部
             const fetchOptions: any = {
                 channels: channels,
@@ -57,6 +63,7 @@ const EventList = ({ searchParams, searchTrigger, eventsType }: {searchParams: {
             console.log('searchParams', searchParams);
             console.log('isAllChannel', isAllChannel);
             console.log('fetchOptions', fetchOptions);
+
             fetchEvents(fetchOptions).then((res) => {
                 if (res.success && res.data?.events) {
                     console.log('res.data.events',res.data.hasMore);
@@ -99,7 +106,9 @@ const EventList = ({ searchParams, searchTrigger, eventsType }: {searchParams: {
 
             ) : Activities && Activities.length > 0 ? (
                 <View>
-                <SearchResult activitiesCount={activitiesCount as number} searchParams={searchParams} />
+
+                {ifSearchResult ? <SearchResult setIfSearchResult={setIfSearchResult}  setSearchParams={setSearchParams} activitiesCount={activitiesCount as number} searchParams={searchParams} /> : null}
+               
                 {/* 2: 加载完成且有数据 */}
                 <FlatList
                     data={Activities}

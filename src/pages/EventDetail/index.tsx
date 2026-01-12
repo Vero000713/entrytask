@@ -98,7 +98,7 @@ const EventDetail = () => {
     };
 
     
-// TODO 滑动的时候，tab栏也要跟着变化
+// 监听滚动时间，滑动的时候，tab栏也要跟着变化
  const handleScroll = (event: any) => {
     const y = event.nativeEvent?.contentOffset?.y || 0;
     if(y > sectionOffsets.detail && y < sectionOffsets.users){
@@ -151,7 +151,8 @@ const EventDetail = () => {
         <SafeAreaView style={styles.container}>
             <Header showHomeIcon={true} />
             <ScrollView stickyHeaderIndices={[1]} ref={scrollViewRef} contentContainerStyle={styles.scrollViewContent} 
-             onScroll={handleScroll}>
+             onScroll={handleScroll} scrollEventThrottle={32}>
+             {/* 添加节流，防止滚动过于频繁 */}
 
                 {/* 详情页标题部分 */}
 

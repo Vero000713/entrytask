@@ -1,14 +1,20 @@
 import { View ,Text,StyleSheet,TouchableOpacity} from "react-native";
 import { useEffect } from "react";
 
-const SearchResult = ({ activitiesCount, searchParams }: { activitiesCount: number, searchParams: { date: string, channel: { id: number, name: string } } }) => { 
+const SearchResult = ({ activitiesCount, searchParams ,setSearchParams,setIfSearchResult}: { activitiesCount: number, searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, setIfSearchResult?: (ifSearchResult: boolean) => void }) => { 
     
- 
+    const clearSearch = () => {
+        console.log('clearSearch');
+        // setSearchParams({ date: 'ANYTIME', channel: { id: 0, name: 'ALL' } });
+        if (setIfSearchResult) {
+            setIfSearchResult(false);
+        }
+    }
     return (
         <View style={styles.container}>
             <View style={styles.header}>
                 <Text style={styles.results}>{activitiesCount} Results</Text>
-                <TouchableOpacity style={styles.clearSearchButton}>
+                <TouchableOpacity style={styles.clearSearchButton} onPress={clearSearch}>
                 <Text style={styles.clearSearchButtonText}>CLEAR SEARCH</Text>
                 </TouchableOpacity>
             </View>
