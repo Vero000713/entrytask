@@ -38,7 +38,7 @@ const App = () => {
 
           const userInfo = await getUserInfo();
           if (userInfo) {
-            console.log('首次启动获取用户信息成功:', userInfo.data.data);
+            
             const userData = userInfo.data.data;
             const user = {
               id: String(userData.id),
@@ -51,11 +51,11 @@ const App = () => {
             useUserStore.getState().setUser(user);
             // useUserStore.getState().setUser(userInfo.data);
           } else {
-            console.error('获取用户信息失败:', userInfo);
+          
           }
         }
       } catch (error) {
-        console.error('初始化 token 失败:', error);
+       
       }
     };
     

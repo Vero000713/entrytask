@@ -47,7 +47,7 @@ async function fetchUserEvents(
       };
     }
   } catch (error: any) {
-    console.error('❌ 获取用户事件列表异常:', error);
+  
     return {
       success: false,
       error: error.message,

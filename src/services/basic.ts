@@ -122,7 +122,6 @@ class ApiClient {
       };
 
     } catch (error: any) {
-      console.error('❌ 请求异常:', error.message);
       return {
         success: false,
         error: error.message,

@@ -17,6 +17,7 @@ import CommentsList from './components/CommentsList';
 import RelativeUsers from './components/RelativeUsers';
 import ActionBar from './components/ActionBar';
 import { CommentsListRef } from './components/CommentsList';
+import { RelativeUsersRef } from './components/RelativeUsers';
 interface EventDetailData {
     id?: number;
     channel?: string;
@@ -47,7 +48,7 @@ const EventDetail = () => {
     const commentsSectionRef = useRef<View>(null);   // 评论部分
     const [activeTab, setActiveTab] = useState(0); // 当前激活的tab
     const commentsListRef = useRef<CommentsListRef>(null);
-
+    const relativeUsersRef = useRef<RelativeUsersRef>(null);
 
     const toggleComment = (isSendComment: boolean) => {
         //如果是发送评论，刷新评论列表
@@ -99,7 +100,9 @@ const EventDetail = () => {
         }
     };
 
-    
+    const onRefreshUsers = () => {
+        relativeUsersRef.current?.refreshUsers();
+    }
 // 监听滚动时间，滑动的时候，tab栏也要跟着变化
  const handleScroll = (event: any) => {
     //获取滚动位置
@@ -173,7 +176,7 @@ const EventDetail = () => {
                 {/* 相关用户 */}
                 <View ref={usersSectionRef}
                     onLayout={createLayoutHandler('users')}>
-                    <RelativeUsers eventId={eventDetail?.id as number} />
+                    <RelativeUsers ref={relativeUsersRef} eventId={eventDetail?.id as number} />
                 </View>
 
                 {/* 评论列表 */}
@@ -186,7 +189,7 @@ const EventDetail = () => {
             <ActionBar ifComment={ifComment} eventId={eventDetail?.id as number}
                 me_likes={me_likes} me_going={me_going}
                 setMeLikes={setMeLikes} setMeGoing={setMeGoing}
-                comment={comment} setComment={setComment} onToggleComment={toggleComment} />
+                comment={comment} setComment={setComment} onToggleComment={toggleComment} onRefreshUsers={onRefreshUsers} />
         </SafeAreaView>
     )
 }

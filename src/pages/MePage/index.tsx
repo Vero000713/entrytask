@@ -27,7 +27,6 @@ const MePage = () => {
                 setUserInfo(res.data);
             }
         }).catch(error => {
-            console.error('获取用户信息失败:', error);
         });
     }, []);
 
@@ -72,12 +71,9 @@ const MePage = () => {
                         setState([]);
                     }
                 } else {
-                    // 只在真正失败时显示错误
-                    Alert.alert('错误', result.error || result.message || '获取事件列表失败');
+                    // 请求失败，不显示 alert
                 }
             } catch (error) {
-                console.error('加载事件失败:', error);
-                Alert.alert('错误', '网络请求异常');
             } finally {
                 setLoading(prev => ({ ...prev, [index]: false }));
             }

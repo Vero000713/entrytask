@@ -81,14 +81,14 @@ export async function login(username: string, password: string): Promise<LoginRe
         };
       }
     } else {
-      console.log('❌ 登录失败:', result.error);
+      console.log('登录失败:', result.error);
       return {
         success: false,
         error: result.error
       };
     }
   } catch (error: any) {
-    console.log('❌ 请求异常:', error.message);
+    console.log(' 请求异常:', error.message);
     return {
       success: false,
       error: error.message

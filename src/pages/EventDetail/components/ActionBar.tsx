@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity ,TextInput} from 'react
 import { useState } from 'react';
 import { postEventComment } from '../../../services/eventDetail';
 import { likeEvent, leaveEvent, joinEvent ,unlikeEvent} from '../../../services/eventList';
-const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_likes,me_going,setMeLikes,setMeGoing}:{ifComment:boolean,eventId:number,comment:string,setComment: (text: string) => void,onToggleComment: (isSendComment: boolean) => void,me_likes:boolean,me_going:boolean,setMeLikes: (me_likes: boolean) => void,setMeGoing: (me_going: boolean) => void}) => {
+const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_likes,me_going,setMeLikes,setMeGoing,onRefreshUsers}:{ifComment:boolean,eventId:number,comment:string,setComment: (text: string) => void,onToggleComment: (isSendComment: boolean) => void,me_likes:boolean,me_going:boolean,setMeLikes: (me_likes: boolean) => void,setMeGoing: (me_going: boolean) => void,onRefreshUsers?: () => void}) => {
     
 
    
@@ -18,6 +18,9 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
         })
     }
     const handleLikeEvent = (eventId: number) => {
+        if (onRefreshUsers) {
+            onRefreshUsers();
+        }
         console.log('handleLikeEvent eventId',eventId);
         if(me_likes){
             unlikeEvent(eventId).then((res)=>{
@@ -37,7 +40,9 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
         }
     }
     const handleGoingEvent = (eventId: number) => {
-        console.log('handleGoingEvent eventId',eventId);
+        if (onRefreshUsers) {
+            onRefreshUsers();
+        }
         if(me_going){
             leaveEvent(eventId).then((res)=>{
                 console.log('res',res);
@@ -70,7 +75,7 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
                </View>
             
             ) : (
-                (<View style={styles.container}>
+                <View style={styles.container}>
                     <TouchableOpacity style={styles.iconContainer}
                     onPress={()=>{onToggleComment(false)}}><Image source={require('../../../assets/icons/comment.png')} style={styles.icon} 
                     
@@ -84,7 +89,7 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
                     {me_going?<Image source={require('../../../assets/icons/detail_going.png')} style={styles.iconCheck} />:<Image source={require('../../../assets/icons/detail_check.png')} style={styles.iconCheck} />}
                     <Text style={me_going?styles.checkTextActive:styles.checkText}>{me_going?'I am going':'Join'}</Text>
                     </TouchableOpacity>
-                </View>)
+                </View>
             )}
             
 

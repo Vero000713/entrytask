@@ -31,6 +31,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
     const [errorType, setErrorType] = useState<'network' | 'noActivity'>('noActivity');
     const [ifSearchResult, setIfSearchResult] = useState(false);
     const [loadMoreLoading, setLoadMoreLoading] = useState(false);
+    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // 更新事件列表函数
     const fetchEventsData = (offset?: number, params?: { date: string, channel: { id: number, name: string } }) => {
@@ -53,6 +54,20 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
         if (offset === undefined || offset === 0) {
             //表明是初次加载刷新，设置isloading为true
             setIsLoading(true);
+            setIsLoadingError(false);
+            
+            // 先清除之前的超时定时器
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+            
+            // 设置 2 秒超时，如果没网就显示错误
+            timeoutRef.current = setTimeout(() => {
+                console.log('请求超时，停止 loading');
+                setIsLoading(false);
+                setIsLoadingError(true);
+                setErrorType('network');
+            }, 2000);
         }
         else {
             //表明是下拉刷新，设置loadMoreLoading为true
@@ -89,6 +104,12 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
 
 
             fetchEvents(fetchOptions).then((res) => {
+                // 如果请求成功就清除超时定时器
+                if (timeoutRef.current) {
+                    clearTimeout(timeoutRef.current);
+                    timeoutRef.current = null;
+                }
+                
                 if (res.success && res.data?.events) {
                     console.log('res.data.events', res.data.hasMore);
                     const transformedEvents = transformEventData(res.data.events);
@@ -106,14 +127,23 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
                     setLoadMoreLoading(false);
                 }
                 else{
+                    console.log(77777777777)
+                    setIsLoadingError(true)
                     setErrorType('network');
                 }
             }).catch((err) => {
+                // 清除超时定时器
+                if (timeoutRef.current) {
+                    clearTimeout(timeoutRef.current);
+                    timeoutRef.current = null;
+                }
+                
+                console.log(88888888888)
                 console.log('fetchEvents error', err);
                 setIsLoadingError(true);
            
             }).finally(() => {
-
+                console.log(9999999999)
                 setIsLoading(false);
                 setLoadMoreLoading(false);
 
@@ -137,6 +167,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
     }, [eventsType]);
 
     const handleRetryPress = () => {
+        fetchEventsData();
         console.log('handleRetryPress');
     }
 

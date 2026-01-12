@@ -1,14 +1,17 @@
 import { View, Text, Image, StyleSheet,Dimensions } from 'react-native';
 import { fetchEventParticipants, fetchEventLikes } from '../../../services/eventDetail';
-import { useEffect, useState } from 'react';
+import { useEffect, useState ,forwardRef,useImperativeHandle} from 'react';
 import { secureUrl } from '../../../utils/formats';
 import { Divider } from '@rneui/themed';
+export interface RelativeUsersRef {
+    refreshUsers: () => void;
+}
 interface RelativeUsersProps {
     eventId: number;
 }
 
 
-const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
+const RelativeUsers = forwardRef<RelativeUsersRef, RelativeUsersProps>(({ eventId }, ref) => {
     const [goingUsersAvatars, setGoingUsersAvatars] = useState<any[]>([]);
     const [likedUsersAvatars, setLikedUsersAvatars] = useState<any[]>([]);
     const [containerWidth, setContainerWidth] = useState(0);
@@ -21,26 +24,30 @@ const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
     };
     //TODO 完善这个显示，展开
     
+    const refreshUsers = () => {
+        fetchEventParticipants(eventId).then(res => {
+            setGoingUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
+        }).catch(err => {
+            console.log(err);
+        });
+        fetchEventLikes(eventId).then(res => {
+            setLikedUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
+        }).catch(err => {
+            console.log(err);
+        });
+    }
 
 
 
-    useEffect(() => {
-        if (eventId) {
-            console.log("eventId", eventId);
-            fetchEventParticipants(eventId).then(res => {
-                setGoingUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
-           
-            }).catch(err => {
-                console.log(err);
-            });
-            fetchEventLikes(eventId).then(res => {
-                setLikedUsersAvatars(res.data.users.map((user: any) => secureUrl(user.avatar)));
-             
-            }).catch(err => {
-                console.log(err);
-            });
-        }
+    useEffect(() => {   
+        refreshUsers();
+        
     }, [eventId]);
+
+    useImperativeHandle(ref, () => ({
+        refreshUsers
+    }), [eventId]);
+    
     return (
         <View style={styles.container}>
             {/* 参加活动的人 */}
@@ -77,7 +84,7 @@ const RelativeUsers = ({ eventId }: RelativeUsersProps) => {
             </View>
         </View>
     )
-}
+});
 
 const styles = StyleSheet.create({
     container: {
@@ -122,6 +129,7 @@ const styles = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
+    
     },
     userAvatar: {
         width: 24,

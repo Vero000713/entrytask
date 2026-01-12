@@ -19,7 +19,7 @@ async function fetchEventDetail(eventId: string | number) {
         message: '获取成功'
       };
     } else {
-      console.log('❌ 获取事件详情失败:', result.error);
+  
       return {
         success: false,
         error: result.error,
@@ -28,7 +28,6 @@ async function fetchEventDetail(eventId: string | number) {
       };
     }
   } catch (error: any) {
-    console.error('❌ 获取事件详情异常:', error);
     return {
       success: false,
       error: error.message,
@@ -55,7 +54,7 @@ async function fetchEventParticipants(eventId: string | number) {
         message: '获取成功'
       };
     } else {
-      console.log('❌ 获取参与者失败:', result.error);
+   
       return {
         success: false,
         error: result.error,
@@ -64,7 +63,6 @@ async function fetchEventParticipants(eventId: string | number) {
       };
     }
   } catch (error: any) {
-    console.error('❌ 获取参与者异常:', error);
     return {
       success: false,
       error: error.message,
@@ -91,7 +89,7 @@ async function fetchEventLikes(eventId: string | number) {
         message: '获取成功'
       };
     } else {
-      console.log('❌ 获取点赞者失败:', result.error);
+     
       return {
         success: false,
         error: result.error,
@@ -100,7 +98,6 @@ async function fetchEventLikes(eventId: string | number) {
       };
     }
   } catch (error: any) {
-    console.error('❌ 获取点赞者异常:', error);
     return {
       success: false,
       error: error.message,
@@ -127,7 +124,7 @@ async function fetchEventComments(eventId: string | number) {
         message: '获取成功'
       };
     } else {
-      console.log('❌ 获取评论失败:', result.error);
+   
       return {
         success: false,
         error: result.error,
@@ -136,7 +133,6 @@ async function fetchEventComments(eventId: string | number) {
       };
     }
   } catch (error: any) {
-    console.error('❌ 获取评论异常:', error);
     return {
       success: false,
       error: error.message,
@@ -166,7 +162,7 @@ async function postEventComment(eventId: string | number, comment: string) {
         message: '发表成功'
       };
     } else {
-      console.log('❌ 发表评论失败:', result.error);
+      
       return {
         success: false,
         error: result.error,
@@ -175,7 +171,6 @@ async function postEventComment(eventId: string | number, comment: string) {
       };
     }
   } catch (error: any) {
-    console.error('❌ 发表评论异常:', error);
     return {
       success: false,
       error: error.message,

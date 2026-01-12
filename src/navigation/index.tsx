@@ -35,7 +35,6 @@ const AppNavigator: React.FC = () => {
           setInitialRouteName('Login');
         }
       } catch (error) {
-        console.error('检查 token 失败:', error);
         setInitialRouteName('Login');
       } finally {
         setIsReady(true);

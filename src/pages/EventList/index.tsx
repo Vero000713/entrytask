@@ -3,6 +3,7 @@ import {
   StyleSheet, 
   View, 
   LayoutAnimation,
+  TouchableOpacity,
 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,20 +40,20 @@ const EventListPage = () => {
   return (
     <SafeAreaView style={styles.container}>
       {/* 主要内容 */}
-      <View style={[
+      <TouchableOpacity style={[
         styles.mainContent,
         { 
           transform: [
             { translateX: showDrawer ? 300 : 0 }
           ]
         }
-      ]}>
+      ]} >
         <Header  showHomeIcon={false}  handleShowDrawer={toggleDrawer} />
      
         <EventList ref={eventListRef} searchParams={searchParams} setSearchParams={setSearchParams} eventsType="all" />
-      </View>
+      </TouchableOpacity>
 
-      {/* 侧边抽屉 - 绝对定位 */}
+      {/* 搜索抽屉  */}
       <View style={[
         styles.drawer,
         { 

@@ -16,7 +16,6 @@ class Storage {
       await AsyncStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (error) {
-      console.error(`Storage.set error (${key}):`, error);
       return false;
     }
   }
@@ -31,7 +30,6 @@ class Storage {
       const value = await AsyncStorage.getItem(key);
       return value != null ? (JSON.parse(value) as T) : null;
     } catch (error) {
-      console.error(`Storage.get error (${key}):`, error);
       return null;
     }
   }
@@ -46,7 +44,6 @@ class Storage {
       await AsyncStorage.removeItem(key);
       return true;
     } catch (error) {
-      console.error(`Storage.remove error (${key}):`, error);
       return false;
     }
   }
@@ -60,7 +57,6 @@ class Storage {
       await AsyncStorage.clear();
       return true;
     } catch (error) {
-      console.error('Storage.clear error:', error);
       return false;
     }
   }
@@ -73,7 +69,6 @@ class Storage {
     try {
       return await AsyncStorage.getAllKeys() as string[];
     } catch (error) {
-      console.error('Storage.getAllKeys error:', error);
       return [];
     }
   }
@@ -89,7 +84,6 @@ class Storage {
       const value = await AsyncStorage.getItem(key);
       return value !== null;
     } catch (error) {
-      console.error(`Storage.has error (${key}):`, error);
       return false;
     }
   }

@@ -23,7 +23,7 @@ async function clearToken() {
       console.log('⚠️ 警告：Token 仍然存在');
     }
   } catch (error) {
-    console.error('❌ 清除 Token 失败:', error);
+    
   }
 }
 

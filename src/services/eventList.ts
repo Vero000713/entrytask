@@ -60,7 +60,7 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
   try {
     // 调用GET方法，传入查询参数
     const result = await api.get('/events', queryParams);
-    
+    console.log(result,'111111111')
     if (result.success) {
    
       return {
@@ -70,7 +70,7 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
         message: '获取成功'
       };
     } else {
-      console.log('❌ 获取事件列表失败:', result.error);
+      console.log('获取事件列表失败:', result.error);
       return {
         success: false,
         error: result.error,
@@ -79,7 +79,6 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
       };
     }
   } catch (error: any) {
-    console.error('❌ 获取事件列表异常:', error);
     return {
       success: false,
       error: error.message,
@@ -97,10 +96,10 @@ export async function fetchChannels(): Promise<any> {
   const result = await api.get('/channels');
   
   if (result.success) {
-    console.log('✅ 获取频道成功:', result.data);
+    console.log('获取频道成功:', result.data);
     return result.data;
   } else {
-    console.log('❌ 获取频道失败:', result.error);
+    console.log('获取频道失败:', result.error);
     return null;
   }
 
