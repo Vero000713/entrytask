@@ -121,31 +121,6 @@ class Storage {
     return this.remove('user_token');
   }
 
-  /**
-   * 存储事件列表
-   * @param events 事件列表数据
-   * @returns 是否存储成功
-   */
-  async setEventList(events: any[]): Promise<boolean> {
-    return this.set('event_list_all', events);
-  }
-
-  /**
-   * 获取事件列表
-   * @returns 事件列表数据，不存在时返回 null
-   */
-  async getEventList(): Promise<any[] | null> {
-    return this.get<any[]>('event_list_all');
-  }
-
-  /**
-   * 删除事件列表
-   * @returns 是否删除成功
-   */
-  async removeEventList(): Promise<boolean> {
-    return this.remove('event_list_all');
-  }
-
 }
 
 // 导出实例（单例模式）

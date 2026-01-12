@@ -7,7 +7,6 @@ import { FlatList } from 'react-native';
 import ErrorCard from './ErrorCard';
 import LoadingCard from './LoadingCard';
 import SearchResult from '../pages/EventList/components/searchResult';
-import storage from '../utils/storage';
 interface EventListProps {
 
     eventsType: 'all' | 'past' | 'liked' | 'going';
@@ -29,6 +28,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
     const [isLoading, setIsLoading] = useState(false);
     const [hasMore, setHasMore] = useState(false);
     const [isLoadingError, setIsLoadingError] = useState(false);
+    const [errorType, setErrorType] = useState<'network' | 'noActivity'>('noActivity');
     const [ifSearchResult, setIfSearchResult] = useState(false);
     const [loadMoreLoading, setLoadMoreLoading] = useState(false);
 
@@ -100,25 +100,18 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
                         setActivities(transformedEvents);
                         // 设置 hasMore 状态：如果不是 ALL，说明已经加载全部，hasMore 为 false
                         setHasMore(isAllChannel ? (res.data.hasMore || false) : false);
-                        
-                        
-                        // 首次加载时，存储数据到 AsyncStorage
-                        if (isAllChannel && (offset === undefined || offset === 0)) {
-                            storage.setEventList(transformedEvents).then(() => {
-                                console.log('Event list saved to AsyncStorage');
-                            }).catch((err) => {
-                                console.error('Failed to save event list to AsyncStorage:', err);
-                            });
-                        }
                     }
 
                     setIsLoading(false);
                     setLoadMoreLoading(false);
                 }
+                else{
+                    setErrorType('network');
+                }
             }).catch((err) => {
-
+                console.log('fetchEvents error', err);
                 setIsLoadingError(true);
-
+           
             }).finally(() => {
 
                 setIsLoading(false);
@@ -140,29 +133,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
 
     // 根据事件类型请求事件列表
     useEffect(() => {
-        // 首次加载时，先从 AsyncStorage 读取数据
-        const loadEventsFromStorage = async () => {
-            if (eventsType === 'all') {
-                try {
-                    const cachedEvents = await storage.getEventList();
-                    if (cachedEvents && cachedEvents.length > 0) {
-                        console.log('Loaded events from AsyncStorage:', cachedEvents.length);
-                        setActivities(cachedEvents);
-                        setIfSearchResult(false);
-                        setIsLoading(false);
-                        // 仍然在后台请求最新数据
-                        fetchEventsData();
-                        return;
-                    }
-                } catch (error) {
-                    console.error('Failed to load events from AsyncStorage:', error);
-                }
-            }
-            // 如果没有缓存数据，直接请求
-            fetchEventsData();
-        };
-
-        loadEventsFromStorage();
+        fetchEventsData();
     }, [eventsType]);
 
     const handleRetryPress = () => {
@@ -199,9 +170,9 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
                     />
                 </View>
             ) : (
-                /* 3: 加载完成但没数据 */
+                /* 3: 加载完成但没数据或网络错误 */
                 <ErrorCard
-                    errorType="noActivity"
+                    errorType={isLoadingError ? errorType : 'noActivity'}
                     onRetryPress={handleRetryPress}
                 />
             )}

@@ -102,12 +102,13 @@ const EventDetail = () => {
     
 // 监听滚动时间，滑动的时候，tab栏也要跟着变化
  const handleScroll = (event: any) => {
+    //获取滚动位置
     const y = event.nativeEvent?.contentOffset?.y || 0;
     if(y > sectionOffsets.detail && y < sectionOffsets.users){
         setActiveTab(0);
     }else if(y > sectionOffsets.users && y < sectionOffsets.comments){
         setActiveTab(1);
-        
+
     }else if(y > sectionOffsets.comments){
         setActiveTab(2);
     }

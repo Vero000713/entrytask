@@ -28,7 +28,7 @@ export async function fetchEvents(options: FetchEventsOptions = {}): Promise<Fet
     before = null,
     after = null
   } = options;
-
+//TODO 不要判断那么多
   // 使用导出的 API 实例（token 会通过请求拦截器自动添加）
   
   // 构建查询参数
