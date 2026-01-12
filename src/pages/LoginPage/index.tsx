@@ -5,11 +5,12 @@ import {
   Text,
   View,
   Image,
-  SafeAreaView,
+
   StatusBar,
   Alert,
 } from 'react-native';
 import { Button } from '@rneui/themed';
+import { SafeAreaView } from 'react-native-safe-area-context';
 // 导入背景图片（根据你的实际路径调整）
 const backgroundImage = require('../../assets/images/login_bg.png');
 const filterImage = require('../../assets/images/filter_bg.png');
@@ -110,8 +111,8 @@ const LoginPage = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView edges={['top']} >
+      
       {/* 背景图片 */}
       <ImageBackground
         source={backgroundImage}
@@ -195,21 +196,22 @@ const LoginPage = () => {
 
 const styles = StyleSheet.create({
   safeArea: {
-    flex: 1,
+
   },
   background: {
-    flex: 1,
+   
     width: '100%',
     height: '100%',
+
   },
   filterLayer: {
-    flex: 1,
+  
     width: '100%',
     height: '100%',
   
   },
   content: {
-    flex: 1,
+  
     justifyContent: 'center',
     alignItems: 'center',
    

@@ -45,6 +45,7 @@ const EventDetail = () => {
     const detailSectionRef = useRef<View>(null);     // 详情部分
     const usersSectionRef = useRef<View>(null);      // 相关用户部分
     const commentsSectionRef = useRef<View>(null);   // 评论部分
+    const [activeTab, setActiveTab] = useState(0); // 当前激活的tab
 
     const toggleComment = (isSendComment: boolean) => {
         if (comment !== '' && isSendComment) {
@@ -98,7 +99,19 @@ const EventDetail = () => {
 
     
 // TODO 滑动的时候，tab栏也要跟着变化
-
+ const handleScroll = (event: any) => {
+    const y = event.nativeEvent?.contentOffset?.y || 0;
+    if(y > sectionOffsets.detail && y < sectionOffsets.users){
+        setActiveTab(0);
+    }else if(y > sectionOffsets.users && y < sectionOffsets.comments){
+        setActiveTab(1);
+    }else if(y > sectionOffsets.comments){
+        setActiveTab(2);
+    }
+    console.log('sectionOffsets', sectionOffsets);
+    console.log('y', y);
+    console.log('activeTab', activeTab);
+ }
 
 
     useEffect(() => {
@@ -137,11 +150,13 @@ const EventDetail = () => {
     return (
         <SafeAreaView style={styles.container}>
             <Header showHomeIcon={true} />
-            <ScrollView stickyHeaderIndices={[1]} ref={scrollViewRef} >
+            <ScrollView stickyHeaderIndices={[1]} ref={scrollViewRef} contentContainerStyle={styles.scrollViewContent} 
+             onScroll={handleScroll}>
 
                 {/* 详情页标题部分 */}
+
                 {eventDetailHeader ? <DetailHeader eventDetailHeader={eventDetailHeader} /> : null}
-                <DetailTab onTabChange={handleTabChange} />
+                <DetailTab onTabChange={handleTabChange} activeTab={activeTab} setActiveTab={setActiveTab} />
 
 
 
@@ -187,6 +202,9 @@ const styles = StyleSheet.create({
         borderBottomColor: '#E8E8E8',
         width: '95%',
         alignSelf: 'center',
+    },
+    scrollViewContent: {
+        paddingBottom: 50, // ActionBar 高度(56) + 底部间距(5) + 额外空间(50) = 111，取 106 确保有足够空间
     },
 
 });

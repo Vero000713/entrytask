@@ -3,11 +3,15 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 
 interface DetailTabProps {
   onTabChange: (index: number) => void;
+  activeTab: number;
+  setActiveTab: (index: number) => void;
 }
 
 
-const DetailTab = ({ onTabChange }: DetailTabProps) => {
-  const [activeTab, setActiveTab] = useState(0);
+const DetailTab = ({ onTabChange, activeTab,setActiveTab }: DetailTabProps) => {
+
+
+
   const handleTabClick = (index: number) => {
     setActiveTab(index);
     onTabChange(index);
