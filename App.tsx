@@ -20,26 +20,26 @@ import EventList from './src/pages/EventList'
 import { NavigationContainer } from '@react-navigation/native';
 import AppNavigator from './src/navigation/index';
 import Toast from 'react-native-toast-message';
-import { Storage } from './src/utils/storage';
+import storage from './src/utils/storage';
 import api from './src/services/basic';
 
 const App = () => {
   // 首次进入 app 时，从 storage 读取 token 并设置到 api 实例
   useEffect(() => {
-    Storage.removeToken(); 
-    // const initToken = async () => {
-    //   try {
-    //     const token = await Storage.getToken();
-    //     if (token) {
-    //       api.setToken(token);
-    //       console.log('✅ 从 storage 恢复 token 到 api 实例');
-    //     }
-    //   } catch (error) {
-    //     console.error('❌ 初始化 token 失败:', error);
-    //   }
-    // };
+    // Storage.removeToken(); 
+    const initToken = async () => {
+      try {
+        const token = await storage.getToken();
+        if (token) {
+          api.setToken(token);
+          console.log('从 storage 恢复 token 到 api 实例');
+        }
+      } catch (error) {
+        console.error('初始化 token 失败:', error);
+      }
+    };
     
-    // initToken();
+    initToken();
   }, []);
 
   return (

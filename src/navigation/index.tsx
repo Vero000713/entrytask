@@ -6,7 +6,7 @@ import LoginPage from '../pages/LoginPage';
 import EventList from '../pages/EventList';
 import MePage from '../pages/MePage/index';
 import EventDetail from '../pages/EventDetail/index';
-import { Storage } from '../utils/storage';
+import storage from '../utils/storage';
 
 // 定义导航参数类型
 export type RootStackParamList = {
@@ -28,7 +28,7 @@ const AppNavigator: React.FC = () => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const token = await Storage.getToken();
+        const token = await storage.getToken();
         if (token) {
           setInitialRouteName('EventList');
         } else {

@@ -1,6 +1,6 @@
 // login.ts
 import api from './basic';
-import { Storage } from '../utils/storage';
+import storage from '../utils/storage';
 import { useUserStore } from '../stores/useUserStore';
 
 interface LoginResponse {
@@ -39,7 +39,7 @@ export async function login(username: string, password: string): Promise<LoginRe
         console.log(`🎫 Token: ${token}`);
         
         // 1. 保存 token 到 storage
-        const saveSuccess = await Storage.setToken(token);
+        const saveSuccess = await storage.setToken(token);
         
         if (saveSuccess) {
           console.log('✅ Token 已保存到storage');

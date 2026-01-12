@@ -7,6 +7,7 @@ import { FlatList } from 'react-native';
 import ErrorCard from './ErrorCard';
 import LoadingCard from './LoadingCard';
 import SearchResult from '../pages/EventList/components/searchResult';
+import storage from '../utils/storage';
 interface EventListProps {
 
     eventsType: 'all' | 'past' | 'liked' | 'going';
@@ -35,7 +36,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
     const fetchEventsData = (offset?: number, params?: { date: string, channel: { id: number, name: string } }) => {
         console.log('fetchEventsData called', { offset, params, loadMoreLoading });
         //如果正在加载更多，直接返回，避免重复请求（但清除搜索时应该允许执行）
-        if (loadMoreLoading && offset !== 0) {
+        if (loadMoreLoading) {
             console.log('fetchEventsData: blocked by loadMoreLoading');
             return;
         }
@@ -86,9 +87,6 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
                 }
             }
 
-            console.log('searchParams', searchParams);
-            console.log('isAllChannel', isAllChannel);
-            console.log('fetchOptions', fetchOptions);
 
             fetchEvents(fetchOptions).then((res) => {
                 if (res.success && res.data?.events) {
@@ -102,6 +100,16 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
                         setActivities(transformedEvents);
                         // 设置 hasMore 状态：如果不是 ALL，说明已经加载全部，hasMore 为 false
                         setHasMore(isAllChannel ? (res.data.hasMore || false) : false);
+                        
+                        
+                        // 首次加载时，存储数据到 AsyncStorage
+                        if (isAllChannel && (offset === undefined || offset === 0)) {
+                            storage.setEventList(transformedEvents).then(() => {
+                                console.log('Event list saved to AsyncStorage');
+                            }).catch((err) => {
+                                console.error('Failed to save event list to AsyncStorage:', err);
+                            });
+                        }
                     }
 
                     setIsLoading(false);
@@ -132,8 +140,29 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
 
     // 根据事件类型请求事件列表
     useEffect(() => {
+        // 首次加载时，先从 AsyncStorage 读取数据
+        const loadEventsFromStorage = async () => {
+            if (eventsType === 'all') {
+                try {
+                    const cachedEvents = await storage.getEventList();
+                    if (cachedEvents && cachedEvents.length > 0) {
+                        console.log('Loaded events from AsyncStorage:', cachedEvents.length);
+                        setActivities(cachedEvents);
+                        setIfSearchResult(false);
+                        setIsLoading(false);
+                        // 仍然在后台请求最新数据
+                        fetchEventsData();
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Failed to load events from AsyncStorage:', error);
+                }
+            }
+            // 如果没有缓存数据，直接请求
+            fetchEventsData();
+        };
 
-        fetchEventsData();
+        loadEventsFromStorage();
     }, [eventsType]);
 
     const handleRetryPress = () => {

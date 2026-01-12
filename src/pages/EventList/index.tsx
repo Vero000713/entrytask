@@ -10,7 +10,6 @@ import EventList, { EventListRef } from '../../components/EventList';
 import Header from '../../components/Header';
 import SearchDrawer from './components/searchDrawer';
 import SearchResult from './components/searchResult';
-// 启用 Android 的 LayoutAnimation
 
 
 const EventListPage = () => {
@@ -23,7 +22,7 @@ const EventListPage = () => {
   const eventListRef = useRef<EventListRef>(null);
   const toggleDrawer = () => {
     console.log('1111111')
-    // 配置 LayoutAnimation
+    // 配置 LayoutAnimation 滑动动画
 
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setShowDrawer(!showDrawer);
