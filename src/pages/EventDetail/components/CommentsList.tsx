@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
     container: {
 
         backgroundColor: 'white',
+       
     },
     commentContainer: {
         display: 'flex',

@@ -64,6 +64,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'white',
     overflow: 'hidden', // 
+   
   },
   mainContent: {
     flex: 1,

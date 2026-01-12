@@ -12,84 +12,114 @@ interface EventListProps {
     eventsType: 'all' | 'past' | 'liked' | 'going';
 }
 //TODO events后端接口选择
+//TODO useImperativeHandle
 
 const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }: {searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, searchTrigger?: number, eventsType: 'all' | 'past' | 'liked' | 'going'}) => {
     // 事件列表
     const [Activities, setActivities] = useState<any[]>();
     const activitiesCount = useMemo(() => Activities?.length, [Activities]);
+    // eventList初次加载
     const [isLoading, setIsLoading] = useState(false);
     const [hasMore, setHasMore] = useState(false);
     const [isLoadingError, setIsLoadingError] = useState(false);
-    const isInitialMount = useRef(true);
     const [ifSearchResult, setIfSearchResult] = useState(false);
-    //设置两个loading
-        // TODO: loadmore.isloading 不发请求，catch
-    const loadMoreEvents = () => {
-        // 如果选择的不是 ALL，说明已经加载全部，不需要加载更多
-        if (searchParams?.channel?.id !== 0) {
+    const [loadMoreLoading, setLoadMoreLoading] = useState(false);
+    
+    // 统一的获取事件列表函数
+    const fetchEventsData = (offset?: number) => {
+        //如果正在加载更多，直接返回，避免重复请求
+        if(loadMoreLoading){
             return;
         }
-        console.log('loadMoreEvents');
-        fetchEvents({
-            limit: 10,
-            offset: Activities?.length || 0,
-        }).then((res) => {
-            if (res.success && res.data?.events) {
-                const transformedEvents = transformEventData(res.data.events);
-                setActivities([...(Activities || []), ...(transformedEvents || [])]);
+
+        // 如果在搜索后去加载更多，直接返回，因为搜索后会显示所有搜索结果
+        if (offset !== undefined && offset > 0 && searchParams?.channel?.id !== 0) {
+            return;
+        }
         
-            }
-        });
-    }
-    // 根据事件类型请求事件列表
-    useEffect(() => {
-        setIsLoading(true);
+        // 初始加载时显示 loading
+        if (offset === undefined || offset === 0) {
+            setIsLoading(true);
+        }
+        else{
+            setLoadMoreLoading(true);
+        }
+        
         if (eventsType === 'all') {
-            const channels = searchParams?.channel?.id===0 ? '' : searchParams?.channel?.id?.toString() || '';
+            const channels = searchParams?.channel?.id === 0 ? '' : searchParams?.channel?.id?.toString() || '';
             const isAllChannel = searchParams?.channel?.id === 0;
-            if(isAllChannel){
-                setIfSearchResult(false);
-            }else{
-                setIfSearchResult(true);
+            
+            // 设置搜索结果显示状态
+            if (offset === undefined || offset === 0) {
+                if (isAllChannel) {
+                    setIfSearchResult(false);
+                } else {
+                    setIfSearchResult(true);
+                }
             }
-            // 如果选择的不是 ALL，就不限制 limit，显示全部
+            
+            // 构建请求参数
             const fetchOptions: any = {
                 channels: channels,
             };
+            
             // 只有选择 ALL 时才限制为 10 条，其他情况不传 limit 显示全部
             if (isAllChannel) {
                 fetchOptions.limit = 10;
+                //只有loadMore会传入offset的属性
+                if (offset !== undefined && offset > 0) {
+                    fetchOptions.offset = offset;
+                }
             }
+            
             console.log('searchParams', searchParams);
             console.log('isAllChannel', isAllChannel);
             console.log('fetchOptions', fetchOptions);
-
+            
             fetchEvents(fetchOptions).then((res) => {
                 if (res.success && res.data?.events) {
-                    console.log('res.data.events',res.data.hasMore);
-                    // 转换数据格式，将 channel 对象转换为字符串
+                    console.log('res.data.events', res.data.hasMore);
                     const transformedEvents = transformEventData(res.data.events);
-                    setActivities(transformedEvents);
-                    // 设置 hasMore 状态：如果不是 ALL，说明已经加载全部，hasMore 为 false
-                    setHasMore(isAllChannel ? (res.data.hasMore || false) : false);
-                }
-                else{
-                   
-                    setIsLoading(false);
+                    
+                    // 如果是加载更多，追加数据；否则替换数据
+                    if (offset !== undefined && offset > 0) {
+                        setActivities([...(Activities || []), ...(transformedEvents || [])]);
+                    } else {
+                        setActivities(transformedEvents);
+                        // 设置 hasMore 状态：如果不是 ALL，说明已经加载全部，hasMore 为 false
+                        setHasMore(isAllChannel ? (res.data.hasMore || false) : false);
+                    }
+                } else {
+                    if (offset === undefined || offset === 0) {
+                        setIsLoading(false);
+                    }
                 }
             }).catch((err) => {
                 console.log('fetchEvents error', err);
                 setIsLoadingError(true);
-                setIsLoading(false);
-            })
-                .finally(() => {
+                if (offset === undefined || offset === 0) {
                     setIsLoading(false);
-                });
+                }
+            }).finally(() => {
+                if (offset === undefined || offset === 0) {
+                    setIsLoading(false);
+                }
+                else{
+                    setLoadMoreLoading(false);
+                }
+            });
         }
-        // 首次挂载后，标记为非首次
-        if (isInitialMount.current) {
-            isInitialMount.current = false;
-        }
+    };
+    
+    // 加载更多事件
+    const loadMoreEvents = () => {
+        fetchEventsData(Activities?.length || 0);
+    };
+    
+    // 根据事件类型请求事件列表
+    useEffect(() => {
+
+        fetchEventsData();
     }, [eventsType, searchTrigger]);
 
     const handleRetryPress = () => {
@@ -100,6 +130,7 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
 
     return (
         <View>
+              {ifSearchResult ? <SearchResult setIfSearchResult={setIfSearchResult}  setSearchParams={setSearchParams} activitiesCount={activitiesCount as number} searchParams={searchParams} /> : null}
             {isLoading ? (
                 /* 1: 正在加载中 */
                 <LoadingCard />
@@ -107,7 +138,7 @@ const EventList = ({ searchParams, setSearchParams, searchTrigger, eventsType }:
             ) : Activities && Activities.length > 0 ? (
                 <View>
 
-                {ifSearchResult ? <SearchResult setIfSearchResult={setIfSearchResult}  setSearchParams={setSearchParams} activitiesCount={activitiesCount as number} searchParams={searchParams} /> : null}
+              
                
                 {/* 2: 加载完成且有数据 */}
                 <FlatList
