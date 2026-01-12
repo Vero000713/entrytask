@@ -1,13 +1,20 @@
 import { View ,Text,StyleSheet,TouchableOpacity} from "react-native";
 import { useEffect } from "react";
 
-const SearchResult = ({ activitiesCount, searchParams ,setSearchParams,setIfSearchResult}: { activitiesCount: number, searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, setIfSearchResult?: (ifSearchResult: boolean) => void }) => { 
+const SearchResult = ({ activitiesCount, searchParams ,setSearchParams,setIfSearchResult,fetchEventsData}: { activitiesCount: number, searchParams: { date: string, channel: { id: number, name: string } }, setSearchParams: (params: { date: string, channel: { id: number, name: string } }) => void, setIfSearchResult?: (ifSearchResult: boolean) => void, fetchEventsData?: (offset?: number, params?: { date: string, channel: { id: number, name: string } }) => void }) => { 
     
     const clearSearch = () => {
         console.log('clearSearch');
-        // setSearchParams({ date: 'ANYTIME', channel: { id: 0, name: 'ALL' } });
+        const resetParams = { date: 'ANYTIME', channel: { id: 0, name: 'ALL' } };
+        setSearchParams(resetParams);
         if (setIfSearchResult) {
             setIfSearchResult(false);
+        }
+        if (fetchEventsData) {
+            console.log('clearSearch: calling fetchEventsData');
+            fetchEventsData(0, resetParams);
+        } else {
+            console.log('clearSearch: fetchEventsData is undefined');
         }
     }
     return (
