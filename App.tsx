@@ -20,15 +20,16 @@ import EventList from './src/pages/EventList'
 import { NavigationContainer } from '@react-navigation/native';
 import AppNavigator from './src/navigation/index';
 import Toast from 'react-native-toast-message';
-import storage from './src/utils/storage';
+import storage, { Storage } from './src/utils/storage';
 import api from './src/services/basic';
 import { useUserStore } from './src/stores/useUserStore';
 import { getUserInfo } from './src/services/user';
 
+
 const App = () => {
   // 首次进入 app 时，从 storage 读取 token 并设置到 api 实例
   useEffect(() => {
-    // Storage.removeToken(); 
+    storage.removeToken(); 
     const initToken = async () => {
       try {
         const token = await storage.getToken();

@@ -49,6 +49,7 @@ const RelativeUsers = forwardRef<RelativeUsersRef, RelativeUsersProps>(({ eventI
     }), [eventId]);
     
     return (
+        
         <View style={styles.container}>
             {/* 参加活动的人 */}
             <View style={styles.userContainer}>

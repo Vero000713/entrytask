@@ -37,7 +37,7 @@ class ApiClient {
     const url = Real_URL;
     // 直接使用实例的 token
     const requestToken = this.token;
-    
+    //TODO 请求超市
     const defaultOptions: RequestOptions = {
       method: 'GET',
       headers: {
@@ -113,7 +113,7 @@ class ApiClient {
           data
         };
       }
-
+/
       // DELETE 请求成功（204 或 200）
       return {
         success: true,

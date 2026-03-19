@@ -63,3 +63,4 @@ xcrun simctl erase all
 require('./src/utils/storage').Storage.removeToken().then(() => console.log('✅ Token 已清除'));
 ```
 
+

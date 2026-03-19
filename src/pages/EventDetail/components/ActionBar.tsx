@@ -18,14 +18,14 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
         })
     }
     const handleLikeEvent = (eventId: number) => {
-        if (onRefreshUsers) {
-            onRefreshUsers();
-        }
         console.log('handleLikeEvent eventId',eventId);
         if(me_likes){
             unlikeEvent(eventId).then((res)=>{
                 console.log('res',res);
                 setMeLikes(false);
+                if (onRefreshUsers) {
+                    onRefreshUsers();
+                }
             }).catch((err)=>{
                 console.log('err',err);
             })
@@ -34,19 +34,22 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
             likeEvent(eventId).then((res)=>{
                 console.log('res',res);
                 setMeLikes(true);
+                if (onRefreshUsers) {
+                    onRefreshUsers();
+                }
             }).catch((err)=>{   
                 console.log('err',err);
             })
         }
     }
     const handleGoingEvent = (eventId: number) => {
-        if (onRefreshUsers) {
-            onRefreshUsers();
-        }
         if(me_going){
             leaveEvent(eventId).then((res)=>{
                 console.log('res',res);
                 setMeGoing(false);
+                if (onRefreshUsers) {
+                    onRefreshUsers();
+                }
             }).catch((err)=>{
                 console.log('err',err);
             })
@@ -55,6 +58,9 @@ const ActionBar = ({ifComment,eventId,comment,setComment,onToggleComment,me_like
             joinEvent(eventId).then((res)=>{
                 console.log('res',res);
                 setMeGoing(true);
+                if (onRefreshUsers) {
+                    onRefreshUsers();
+                }
             }).catch((err)=>{
                 console.log('err',err);
             })

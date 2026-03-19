@@ -28,7 +28,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
     const [isLoading, setIsLoading] = useState(false);
     const [hasMore, setHasMore] = useState(false);
     const [isLoadingError, setIsLoadingError] = useState(false);
-    const [errorType, setErrorType] = useState<'network' | 'noActivity'>('noActivity');
+    const [errorType, setErrorType] = useState<'network' | 'unavailable' | 'noActivity'>('noActivity');
     const [ifSearchResult, setIfSearchResult] = useState(false);
     const [loadMoreLoading, setLoadMoreLoading] = useState(false);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -137,7 +137,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
                     clearTimeout(timeoutRef.current);
                     timeoutRef.current = null;
                 }
-                
+                setErrorType('unavailable');
                 console.log(88888888888)
                 console.log('fetchEvents error', err);
                 setIsLoadingError(true);
@@ -156,6 +156,7 @@ const EventList = forwardRef<EventListRef, EventListProps>(({ searchParams, setS
     useImperativeHandle(ref, () => ({
         fetchEventsData: fetchEventsData
     }), [eventsType, searchParams]);
+    
     // 加载更多事件
     const loadMoreEvents = () => {
         fetchEventsData(Activities?.length || 0);
